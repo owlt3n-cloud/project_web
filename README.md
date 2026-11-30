@@ -4,7 +4,7 @@ An interactive 5-page cinema website built with semantic HTML, responsive CSS (l
 
 ## Live Demo
 
-- **GitHub Pages:** `https://<your-username>.github.io/<your-repo-name>/` *(update after enabling GitHub Pages)*
+- **GitHub Pages:** `https://owlt3n-cloud.github.io/project_web/`
 
 ## Project Structure
 
@@ -30,10 +30,6 @@ project/
 ```
 
 ---
-
-## Midterm 2 features
-
-> Replace `[Member 1]` – `[Member 5]` with your team members' real names before submitting on GitHub.
 
 ### Who Does What (Defense Split — 2 Primary Features per Member)
 
