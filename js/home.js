@@ -31,8 +31,7 @@ function initCinemaSlider() {
     dot.addEventListener("click", () => {
       showSlide(index);
     });
-    dotsContainer.appendChild(dot);
-    dotButtons.push(dot);
+    
   });
 
   function showSlide(targetIndex) {
