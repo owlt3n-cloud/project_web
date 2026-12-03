@@ -1152,6 +1152,7 @@ body.dark .countdown-banner {
 }
 
 .calc-total-amount {
+  white-space: nowrap;
   font-family: var(--font-serif);
   font-size: 1.55rem;
   font-weight: 700;

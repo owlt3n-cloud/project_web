@@ -137,35 +137,48 @@ function initFaqAccordion() {
   }
 
   const items = Array.from(accordion.querySelectorAll(".faq-item"));
+  const buttons = items.map((item) => item.querySelector(".faq-question"));
 
-  items.forEach((item) => {
+  // Opens or closes one question: class for the look, aria-expanded for screen readers, + / − icon
+  function setFaqItemOpen(item, isOpen) {
     const button = item.querySelector(".faq-question");
-    if (!button) {
-      return;
-    }
+    const icon = item.querySelector(".faq-icon");
+
+    item.classList.toggle("is-open", isOpen);
+    button.setAttribute("aria-expanded", String(isOpen));
+    icon.textContent = isOpen ? "−" : "+";
+  }
+
+  items.forEach((item, index) => {
+    const button = buttons[index];
 
     button.addEventListener("click", () => {
       const wasOpen = item.classList.contains("is-open");
 
-      items.forEach((otherItem) => {
-        otherItem.classList.remove("is-open");
-        const otherBtn = otherItem.querySelector(".faq-question");
-        const otherIcon = otherItem.querySelector(".faq-icon");
-        if (otherBtn) {
-          otherBtn.setAttribute("aria-expanded", "false");
-        }
-        if (otherIcon) {
-          otherIcon.textContent = "+";
-        }
-      });
+      items.forEach((otherItem) => setFaqItemOpen(otherItem, false));
 
       if (!wasOpen) {
-        item.classList.add("is-open");
-        button.setAttribute("aria-expanded", "true");
-        const icon = item.querySelector(".faq-icon");
-        if (icon) {
-          icon.textContent = "−";
-        }
+        setFaqItemOpen(item, true);
+      }
+    });
+
+    // Keyboard: arrow keys move between questions and loop at the ends, Home / End jump to first / last
+    button.addEventListener("keydown", (event) => {
+      let targetIndex = -1;
+
+      if (event.key === "ArrowDown") {
+        targetIndex = (index + 1) % buttons.length;
+      } else if (event.key === "ArrowUp") {
+        targetIndex = (index - 1 + buttons.length) % buttons.length;
+      } else if (event.key === "Home") {
+        targetIndex = 0;
+      } else if (event.key === "End") {
+        targetIndex = buttons.length - 1;
+      }
+
+      if (targetIndex !== -1) {
+        event.preventDefault();
+        buttons[targetIndex].focus();
       }
     });
   });
