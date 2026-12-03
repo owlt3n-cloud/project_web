@@ -41,9 +41,7 @@ function initCinemaSlider() {
       slide.classList.toggle("is-active", index === currentIndex);
     });
 
-    dotButtons.forEach((dot, index) => {
-      dot.classList.toggle("is-active", index === currentIndex);
-    });
+    
 
     counterEl.textContent = `${currentIndex + 1} / ${slides.length}`;
   }
