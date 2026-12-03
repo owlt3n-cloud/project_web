@@ -17,6 +17,7 @@ function initTicketCalculator() {
   const addonInputs = document.querySelectorAll(".calc-addon");
   const totalEl = document.getElementById("calc-total");
   const breakdownEl = document.getElementById("calc-breakdown");
+  const extrasListEl = document.getElementById("calc-extras-list");
 
   if (!calcForm || !formatSelect || !qtyInput || !totalEl || !breakdownEl) {
     return;
@@ -54,26 +55,49 @@ function initTicketCalculator() {
     return quantity;
   }
 
+  // Returns one object per ticked extra: its name and its cost for this order
+  function getSelectedExtras(quantity) {
+    const checkedInputs = Array.from(addonInputs).filter((checkbox) => checkbox.checked);
+
+    return checkedInputs.map((checkbox) => {
+      const addonPrice = Number(checkbox.dataset.price) || 0;
+      const isPerTicket = checkbox.dataset.perTicket === "true";
+
+      return {
+        name: checkbox.dataset.name,
+        cost: isPerTicket ? addonPrice * quantity : addonPrice,
+        note: isPerTicket ? `× ${quantity}` : "one per order"
+      };
+    });
+  }
+
+  // Rebuilds the list under the total: one line for every selected extra
+  function renderExtrasList(extras) {
+    if (!extrasListEl) {
+      return;
+    }
+
+    extrasListEl.replaceChildren();
+
+    extras.forEach((extra) => {
+      const line = document.createElement("li");
+      line.textContent = `${extra.name} (${extra.note}): ${formatPriceKzt(extra.cost)}`;
+      extrasListEl.appendChild(line);
+    });
+  }
+
   function calculateTotal() {
     const unitPrice = Number(formatSelect.value) || 0;
     const quantity = readTicketQuantity();
+    const extras = getSelectedExtras(quantity);
 
     const ticketsSubtotal = unitPrice * quantity;
-    let addonsTotal = 0;
-
-    addonInputs.forEach((checkbox) => {
-      if (checkbox.checked) {
-        const addonPrice = Number(checkbox.dataset.price) || 0;
-        const isPerTicket = checkbox.dataset.perTicket === "true";
-        addonsTotal += isPerTicket ? addonPrice * quantity : addonPrice;
-      }
-    });
-
-    const grandTotal = ticketsSubtotal + addonsTotal;
+    const extrasTotal = extras.reduce((sum, extra) => sum + extra.cost, 0);
     const noun = quantity === 1 ? "ticket" : "tickets";
 
-    totalEl.textContent = formatPriceKzt(grandTotal);
-    breakdownEl.textContent = `${quantity} ${noun} × ${formatPriceKzt(unitPrice)} + ${formatPriceKzt(addonsTotal)} extras`;
+    totalEl.textContent = formatPriceKzt(ticketsSubtotal + extrasTotal);
+    breakdownEl.textContent = `${quantity} ${noun} × ${formatPriceKzt(unitPrice)} = ${formatPriceKzt(ticketsSubtotal)}`;
+    renderExtrasList(extras);
   }
 
   calcForm.addEventListener("input", calculateTotal);
