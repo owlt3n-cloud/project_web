@@ -1152,6 +1152,7 @@ body.dark .countdown-banner {
 }
 
 .calc-total-amount {
+  white-space: nowrap;
   font-family: var(--font-serif);
   font-size: 1.55rem;
   font-weight: 700;
@@ -1160,6 +1161,13 @@ body.dark .countdown-banner {
 
 .calc-breakdown {
   margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.calc-extras-list {
+  margin: 6px 0 0;
+  padding-left: 18px;
   font-size: 0.85rem;
   color: var(--text-muted);
 }
