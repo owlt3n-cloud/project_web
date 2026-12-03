@@ -3,11 +3,17 @@
    E7 · Live cost calculator | E8 · FAQ Accordion
    ========================================================= */
 
+const TICKET_LIMITS = {
+  min: 1,
+  max: 12
+};
+
 // E7 · Ticket & Snack Cost Calculator: updates total live on every input event
 function initTicketCalculator() {
   const calcForm = document.getElementById("calc-form");
   const formatSelect = document.getElementById("calc-format");
   const qtyInput = document.getElementById("calc-qty");
+  const qtyErrorEl = document.getElementById("calc-qty-error");
   const addonInputs = document.querySelectorAll(".calc-addon");
   const totalEl = document.getElementById("calc-total");
   const breakdownEl = document.getElementById("calc-breakdown");
@@ -16,10 +22,41 @@ function initTicketCalculator() {
     return;
   }
 
+  // Shows a message next to the quantity field, or clears it when the text is empty
+  function showQuantityMessage(message) {
+    qtyInput.classList.toggle("is-invalid", message !== "");
+    if (qtyErrorEl) {
+      qtyErrorEl.textContent = message;
+    }
+  }
+
+  // Reads the ticket quantity; a wrong value gets a message and is replaced by the nearest allowed one
+  function readTicketQuantity() {
+    const typedValue = qtyInput.value.trim();
+    const quantity = Number(typedValue);
+
+    if (typedValue === "" || !Number.isInteger(quantity)) {
+      showQuantityMessage("Enter a whole number of tickets.");
+      return TICKET_LIMITS.min;
+    }
+
+    if (quantity < TICKET_LIMITS.min) {
+      showQuantityMessage(`You need at least ${TICKET_LIMITS.min} ticket.`);
+      return TICKET_LIMITS.min;
+    }
+
+    if (quantity > TICKET_LIMITS.max) {
+      showQuantityMessage(`One order can have up to ${TICKET_LIMITS.max} tickets. Total is shown for ${TICKET_LIMITS.max}.`);
+      return TICKET_LIMITS.max;
+    }
+
+    showQuantityMessage("");
+    return quantity;
+  }
+
   function calculateTotal() {
     const unitPrice = Number(formatSelect.value) || 0;
-    const rawQty = Number.parseInt(qtyInput.value, 10);
-    const quantity = Number.isNaN(rawQty) || rawQty < 1 ? 1 : Math.min(rawQty, 12);
+    const quantity = readTicketQuantity();
 
     const ticketsSubtotal = unitPrice * quantity;
     let addonsTotal = 0;
