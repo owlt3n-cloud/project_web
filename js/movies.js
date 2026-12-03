@@ -48,12 +48,10 @@ function initMoviesCatalog() {
 
     const media = document.createElement("div");
     media.className = "movie-card-media";
-    media.style.aspectRatio = "2 / 3";
     const image = document.createElement("img");
     image.src = movie.image;
     image.alt = `${movie.name} film still`;
     image.loading = "lazy";
-    image.style.objectFit = "contain";
     const genre = document.createElement("span");
     genre.className = "movie-genre-pill";
     genre.textContent = movie.categoryLabel;
