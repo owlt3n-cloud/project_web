@@ -118,6 +118,11 @@ function initEventModal() {
     return;
   }
 
+  modal.setAttribute("role", "dialog");
+  modal.setAttribute("aria-modal", "true");
+  modal.setAttribute("aria-labelledby", "modal-title");
+  modal.setAttribute("aria-describedby", "modal-description");
+
   let lastTriggerButton = null;
 
   function openModal(eventId, triggerButton) {
@@ -178,10 +183,36 @@ function initEventModal() {
   });
 
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && modal.classList.contains("is-open")) {
-      closeModal();
+  if (!modal.classList.contains("is-open")) {
+    return;
+  }
+
+  if (event.key === "Escape") {
+    closeModal();
+    return;
+  }
+
+  if (event.key === "Tab") {
+    const focusableElements = modal.querySelectorAll(
+      'button:not([disabled]), a[href], input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    );
+
+    if (focusableElements.length === 0) {
+      return;
     }
-  });
+
+    const firstElement = focusableElements[0];
+    const lastElement = focusableElements[focusableElements.length - 1];
+
+    if (event.shiftKey && document.activeElement === firstElement) {
+      event.preventDefault();
+      lastElement.focus();
+    } else if (!event.shiftKey && document.activeElement === lastElement) {
+      event.preventDefault();
+      firstElement.focus();
+    }
+  }
+});
 }
 
 initCountdownTimer();
