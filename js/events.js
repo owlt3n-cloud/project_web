@@ -70,7 +70,7 @@ function initCountdownTimer() {
     return;
   }
 
-  const targetDate = new Date("2027-05-15T19:00:00");
+  const targetDate = new Date("2027-05-15T19:00:00+05:00");
   let timerId = null;
 
   function padTwo(value) {
