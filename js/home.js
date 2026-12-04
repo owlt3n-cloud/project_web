@@ -2,38 +2,78 @@ function initCinemaSlider() {
   const slider = document.getElementById("cinema-slider");
   if (!slider) return;
 
-  const slides = Array.from(slider.querySelectorAll(".slide"));
+  const slides = slider.querySelectorAll(".slide");
   const prevBtn = document.getElementById("slider-prev");
   const nextBtn = document.getElementById("slider-next");
   const dotsContainer = document.getElementById("slider-dots");
   const counter = document.getElementById("slider-counter");
 
-  if (slides.length !== 5 || !prevBtn || !nextBtn || !dotsContainer || !counter) return;
+  if (slides.length === 0 || !prevBtn || !nextBtn || !dotsContainer || !counter) {
+    return;
+  }
 
   let currentIndex = 0;
-  const dots = slides.map((_, index) => {
+  const dots = [];
+
+  // точки слайдов
+  for (let index = 0; index < slides.length; index++) {
     const dot = document.createElement("button");
     dot.type = "button";
     dot.className = "slider-dot";
-    dot.setAttribute("aria-label", `Go to slide ${index + 1}`);
+
     dot.addEventListener("click", () => showSlide(index));
     dotsContainer.appendChild(dot);
-    return dot;
-  });
+    dots.push(dot);
+  }
 
   function showSlide(index) {
-    currentIndex = (index + slides.length) % slides.length;
-    slides.forEach((slide, i) => slide.classList.toggle("is-active", i === currentIndex));
-    dots.forEach((dot, i) => dot.classList.toggle("is-active", i === currentIndex));
-    counter.textContent = `${currentIndex + 1} / ${slides.length}`;
+    // последний слайд
+    if (index < 0) {
+      currentIndex = slides.length - 1;
+    } else if (index >= slides.length) {
+      // первый слайд
+      currentIndex = 0;
+    } else {
+      currentIndex = index;
+    }
+
+    slides.forEach((slide, slideIndex) => {
+      if (slideIndex === currentIndex) {
+        slide.classList.add("is-active");
+      } else {
+        slide.classList.remove("is-active");
+      }
+    });
+
+    dots.forEach((dot, dotIndex) => {
+      if (dotIndex === currentIndex) {
+        dot.classList.add("is-active");
+      } else {
+        dot.classList.remove("is-active");
+      }
+    });
+
+    counter.textContent = (currentIndex + 1) + " / " + slides.length;
   }
 
   prevBtn.addEventListener("click", () => showSlide(currentIndex - 1));
   nextBtn.addEventListener("click", () => showSlide(currentIndex + 1));
+
+  // управление стрелками
   document.addEventListener("keydown", (event) => {
-    if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
-    if (event.key === "ArrowLeft") showSlide(currentIndex - 1);
-    if (event.key === "ArrowRight") showSlide(currentIndex + 1);
+    const tagName = document.activeElement.tagName;
+
+    if (tagName === "INPUT" || tagName === "TEXTAREA" || tagName === "SELECT") {
+      return;
+    }
+
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      showSlide(currentIndex - 1);
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      showSlide(currentIndex + 1);
+    }
   });
 
   showSlide(0);
@@ -44,11 +84,18 @@ function initScrollToTop() {
   if (!button) return;
 
   function updateVisibility() {
-    button.classList.toggle("is-visible", window.scrollY > 300);
+    if (window.scrollY > 300) {
+      button.classList.add("is-visible");
+    } else {
+      button.classList.remove("is-visible");
+    }
   }
 
   window.addEventListener("scroll", updateVisibility);
-  button.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+  button.addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
   updateVisibility();
 }
 
