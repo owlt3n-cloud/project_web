@@ -1,8 +1,3 @@
-/* =========================================================
-   Events page features (events.html)
-   E5 · Countdown timer | E6 · Event details modal window
-   ========================================================= */
-
 const EVENTS_DETAILS = [
   {
     title: "Midnight Sci-Fi Marathon",
@@ -58,7 +53,6 @@ const EVENTS_DETAILS = [
   }
 ];
 
-// E5 · Countdown timer: counts down every second to Almaty International Premiere Night
 function initCountdownTimer() {
   const daysEl = document.getElementById("cd-days");
   const hoursEl = document.getElementById("cd-hours");
@@ -111,7 +105,6 @@ function initCountdownTimer() {
   timerId = setInterval(updateCountdown, 1000);
 }
 
-// E6 · Modal window: opens event details and closes on close button, backdrop click, or Escape key
 function initEventModal() {
   const modal = document.getElementById("event-modal");
   const closeBtn = document.getElementById("modal-close-btn");
