@@ -125,11 +125,16 @@ function initEventModal() {
     return;
   }
 
-  function openModal(eventId) {
+  let lastTriggerButton = null;
+
+  function openModal(eventId, triggerButton) {
     const details = EVENTS_DETAILS[eventId];
+
     if (!details) {
       return;
     }
+
+    lastTriggerButton = triggerButton;
 
     titleEl.textContent = details.title;
     descEl.textContent = details.description;
@@ -158,12 +163,16 @@ function initEventModal() {
     modal.classList.remove("is-open");
     modal.setAttribute("aria-hidden", "true");
     document.body.classList.remove("modal-open");
+
+    if (lastTriggerButton) {
+      lastTriggerButton.focus();
+    }
   }
 
   triggerButtons.forEach((button) => {
     button.addEventListener("click", () => {
       const eventIndex = Number(button.dataset.eventId);
-      openModal(eventIndex);
+      openModal(eventIndex, button);
     });
   });
 
