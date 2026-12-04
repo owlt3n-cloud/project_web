@@ -106,26 +106,47 @@ function initTicketCalculator() {
 // Displays saved watchlist movie titles read from localStorage
 function renderWatchlistSummary() {
   const listEl = document.getElementById("saved-watchlist-list");
-  if (!listEl || typeof MOVIES_DATA === "undefined") {
+  if (!listEl || typeof getAllMovies !== "function") {
     return;
   }
 
-  const savedIds = getSavedMovieIds();
-  listEl.replaceChildren();
+  function renderSummary(movies, state) {
+    const savedIds = getSavedMovieIds();
+    listEl.replaceChildren();
 
-  if (savedIds.length === 0) {
-    const emptyItem = document.createElement("li");
-    emptyItem.textContent = "No movies saved yet. Visit Movies to add films to your watchlist.";
-    listEl.appendChild(emptyItem);
-    return;
+    if (savedIds.length === 0) {
+      const emptyItem = document.createElement("li");
+      emptyItem.textContent = "No movies saved yet. Visit Movies to add films to your watchlist.";
+      listEl.appendChild(emptyItem);
+      return;
+    }
+
+    const savedMovies = movies.filter((movie) => savedIds.includes(movie.id));
+    if (savedMovies.length === 0) {
+      const statusItem = document.createElement("li");
+      statusItem.textContent = state && !state.settled
+        ? "Loading saved watchlist movies..."
+        : "Saved movies could not be matched in the available catalog.";
+      listEl.appendChild(statusItem);
+      return;
+    }
+
+    savedMovies.forEach((movie) => {
+      const item = document.createElement("li");
+      item.textContent = `${movie.name} (${movie.categoryLabel} · ${formatPriceKzt(movie.price)})`;
+      listEl.appendChild(item);
+    });
   }
 
-  const savedMovies = MOVIES_DATA.filter((movie) => savedIds.includes(movie.id));
-  savedMovies.forEach((movie) => {
-    const item = document.createElement("li");
-    item.textContent = `${movie.name} (${movie.categoryLabel} · ${formatPriceKzt(movie.price)})`;
-    listEl.appendChild(item);
-  });
+  const initialState = typeof getMoviesLoadState === "function"
+    ? getMoviesLoadState()
+    : { settled: true, jsonLoaded: false };
+
+  renderSummary(getAllMovies(), initialState);
+
+  if (typeof onMoviesReady === "function") {
+    onMoviesReady(renderSummary);
+  }
 }
 
 // E8  FAQ Accordion

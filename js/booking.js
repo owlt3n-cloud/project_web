@@ -2,22 +2,48 @@
    R4  Form validation | E9  Character counter | E10  Movie Finder Quiz
 */
 
-// Populates the movie select dropdown dynamically from MOVIES_DATA
+// Populates the movie select dropdown dynamically from data.js + movies.json
 function populateMovieSelect() {
   const selectEl = document.getElementById("movie-select");
-  if (!selectEl || typeof MOVIES_DATA === "undefined") {
+  if (!selectEl || typeof getAllMovies !== "function") {
     return;
   }
 
-  MOVIES_DATA.forEach((movie) => {
-    const option = document.createElement("option");
-    option.value = movie.name;
-    option.textContent = `${movie.name} (${movie.categoryLabel} — ${formatPriceKzt(movie.price)})`;
-    selectEl.appendChild(option);
-  });
+  function renderMovieOptions(movies) {
+    const previousValue = selectEl.value;
+    let placeholderOption = selectEl.querySelector('option[value=""]');
+    if (!placeholderOption) {
+      placeholderOption = document.createElement("option");
+      placeholderOption.value = "";
+      placeholderOption.textContent = "Choose a movie...";
+    }
+
+    selectEl.replaceChildren(placeholderOption);
+
+    movies.forEach((movie) => {
+      const option = document.createElement("option");
+      option.value = movie.name;
+      option.textContent = `${movie.name} (${movie.categoryLabel} — ${formatPriceKzt(movie.price)})`;
+      selectEl.appendChild(option);
+    });
+
+    if (previousValue && Array.from(selectEl.options).some((opt) => opt.value === previousValue)) {
+      selectEl.value = previousValue;
+    }
+  }
+
+  renderMovieOptions(getAllMovies());
+
+  if (typeof onMoviesReady === "function") {
+    onMoviesReady((movies, state) => {
+      if (state.jsonLoaded) {
+        renderMovieOptions(movies);
+      }
+    });
+  }
 }
 
-// E10 Movie Night Finder Quiz: recommends a film from MOVIES_DATA and pre-fills form
+// E10 Movie Night Finder Quiz: recommends a film from data.js + movies.json and pre-fills form
 function initMovieQuiz() {
   const quizForm = document.getElementById("quiz-form");
   const resultBox = document.getElementById("quiz-result");
@@ -27,7 +53,7 @@ function initMovieQuiz() {
   const applyBtn = document.getElementById("apply-quiz-btn");
   const movieSelect = document.getElementById("movie-select");
 
-  if (!quizForm || !resultBox || !titleEl || !metaEl || !descEl || typeof MOVIES_DATA === "undefined") {
+  if (!quizForm || !resultBox || !titleEl || !metaEl || !descEl || typeof getAllMovies !== "function") {
     return;
   }
 
@@ -36,14 +62,19 @@ function initMovieQuiz() {
   quizForm.addEventListener("submit", (event) => {
     event.preventDefault();
 
+    const movies = getAllMovies();
+    if (movies.length === 0) {
+      return;
+    }
+
     const moodChoice = quizForm.querySelector('input[name="mood"]:checked')?.value || "thrilling";
     const lengthChoice = quizForm.querySelector('input[name="length"]:checked')?.value || "short";
     const styleChoice = quizForm.querySelector('input[name="style"]:checked')?.value || "real";
 
-    let bestMovie = MOVIES_DATA[0];
+    let bestMovie = movies[0];
     let bestScore = -1;
 
-    MOVIES_DATA.forEach((movie) => {
+    movies.forEach((movie) => {
       let score = 0;
       if (movie.mood === moodChoice) {
         score += 3;

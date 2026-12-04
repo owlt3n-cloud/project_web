@@ -7,7 +7,7 @@ function initMoviesCatalog() {
   const filters = document.querySelectorAll("#genre-filters .filter-btn");
   const reset = document.getElementById("reset-filters-btn");
 
-  if (!grid || !emptyState || !summary || typeof MOVIES_DATA === "undefined") {
+  if (!grid || !emptyState || !summary || typeof getAllMovies !== "function") {
     return;
   }
 
@@ -16,7 +16,7 @@ function initMoviesCatalog() {
   let order = "default";
 
   function getMovies() {
-    let movies = MOVIES_DATA.slice();
+    let movies = getAllMovies();
 
     // фильтр
     if (category === "watchlist") {
@@ -99,7 +99,7 @@ function initMoviesCatalog() {
     director.textContent = movie.director;
 
     const duration = document.createElement("span");
-    duration.textContent = movie.year + " · " + movie.duration;
+    duration.textContent = [movie.year, movie.duration].filter(Boolean).join(" · ");
 
     meta.appendChild(director);
     meta.appendChild(duration);
@@ -238,6 +238,14 @@ function initMoviesCatalog() {
   }
 
   render();
+
+  if (typeof onMoviesReady === "function") {
+    onMoviesReady((_movies, state) => {
+      if (state.jsonLoaded) {
+        render();
+      }
+    });
+  }
 }
 
 initMoviesCatalog();
