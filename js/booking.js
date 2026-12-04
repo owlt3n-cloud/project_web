@@ -1,7 +1,6 @@
-/* =========================================================
-   Booking page features (booking.html)
-   R4 · Form validation | E9 · Character counter | E10 · Movie Finder Quiz
-   ========================================================= */
+/* 
+   R4  Form validation | E9  Character counter | E10  Movie Finder Quiz
+*/
 
 // Populates the movie select dropdown dynamically from MOVIES_DATA
 function populateMovieSelect() {
@@ -18,7 +17,7 @@ function populateMovieSelect() {
   });
 }
 
-// E10 · Custom Idea — Movie Night Finder Quiz: recommends a film from MOVIES_DATA and pre-fills form
+// E10 Movie Night Finder Quiz: recommends a film from MOVIES_DATA and pre-fills form
 function initMovieQuiz() {
   const quizForm = document.getElementById("quiz-form");
   const resultBox = document.getElementById("quiz-result");

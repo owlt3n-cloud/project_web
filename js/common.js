@@ -1,14 +1,13 @@
-/* =========================================================
-   Common features shared across every page
-   R1 · Burger menu | R2 · Dark / light theme | Watchlist badge sync
-   ========================================================= */
+/*
+   R1  Burger menu | R2  Dark / light theme | Watchlist badge sync
+*/
 
 const STORAGE_KEYS = {
   theme: "theme",
   savedMovies: "savedMovies"
 };
 
-// R1 · Burger menu: opens and closes the mobile navigation menu and closes when a link is clicked
+// R1  Burger menu
 function initBurgerMenu() {
   const burgerBtn = document.getElementById("burger-btn");
   const navMenu = document.getElementById("nav-menu");
@@ -31,7 +30,7 @@ function initBurgerMenu() {
   });
 }
 
-// R2 · Dark / light theme: toggles "dark" class on <body> and remembers choice in localStorage
+// R2  Dark / light theme
 function initThemeToggle() {
   const themeBtn = document.getElementById("theme-toggle");
   const savedTheme = localStorage.getItem(STORAGE_KEYS.theme);

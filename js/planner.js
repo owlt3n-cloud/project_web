@@ -1,14 +1,13 @@
-/* =========================================================
-   Planner page features (planner.html)
-   E7 · Live cost calculator | E8 · FAQ Accordion
-   ========================================================= */
+/*
+   E7  Live cost calculator | E8  FAQ Accordion
+*/
 
 const TICKET_LIMITS = {
   min: 1,
   max: 12
 };
 
-// E7 · Ticket & Snack Cost Calculator: updates total live on every input event
+// E7  Ticket & Snack Cost Calculator
 function initTicketCalculator() {
   const calcForm = document.getElementById("calc-form");
   const formatSelect = document.getElementById("calc-format");
@@ -129,7 +128,7 @@ function renderWatchlistSummary() {
   });
 }
 
-// E8 · FAQ Accordion: clicking a question opens its answer and closes all other items
+// E8  FAQ Accordion
 function initFaqAccordion() {
   const accordion = document.getElementById("faq-accordion");
   if (!accordion) {
