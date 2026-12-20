@@ -1,26 +1,27 @@
 /* 
-   R4  Form validation | E9  Character counter | E10  Movie Finder Quiz
+   R4  Form validation & POST /api/bookings | E9  Character counter | E10  Movie Finder Quiz
 */
 
-// Populates the movie select dropdown dynamically from data.js + movies.json
-function populateMovieSelect() {
-  const selectEl = document.getElementById("movie-select");
-  if (!selectEl || typeof getAllMovies !== "function") {
-    return;
+function createBookingMovieManager() {
+  let movies = [];
+
+  function setSelectPlaceholder(selectEl, text) {
+    const option = document.createElement("option");
+    option.value = "";
+    option.textContent = text;
+    selectEl.replaceChildren(option);
   }
 
-  function renderMovieOptions(movies) {
-    const previousValue = selectEl.value;
-    let placeholderOption = selectEl.querySelector('option[value=""]');
-    if (!placeholderOption) {
-      placeholderOption = document.createElement("option");
-      placeholderOption.value = "";
-      placeholderOption.textContent = "Choose a movie...";
+  function populateMovieSelect(movieList) {
+    const selectEl = document.getElementById("movie-select");
+    if (!selectEl) {
+      return;
     }
 
-    selectEl.replaceChildren(placeholderOption);
+    const previousValue = selectEl.value;
+    setSelectPlaceholder(selectEl, "Choose a movie...");
 
-    movies.forEach((movie) => {
+    movieList.forEach((movie) => {
       const option = document.createElement("option");
       option.value = movie.name;
       option.textContent = `${movie.name} (${movie.categoryLabel} — ${formatPriceKzt(movie.price)})`;
@@ -32,19 +33,51 @@ function populateMovieSelect() {
     }
   }
 
-  renderMovieOptions(getAllMovies());
-
-  if (typeof onMoviesReady === "function") {
-    onMoviesReady((movies, state) => {
-      if (state.jsonLoaded) {
-        renderMovieOptions(movies);
-      }
-    });
+  function setQuizStatus(message, isError) {
+    const statusEl = document.getElementById("quiz-status");
+    if (!statusEl) {
+      return;
+    }
+    if (!message) {
+      statusEl.textContent = "";
+      statusEl.classList.add("is-hidden");
+      statusEl.classList.remove("status-banner--error");
+      return;
+    }
+    statusEl.textContent = message;
+    statusEl.classList.remove("is-hidden");
+    statusEl.classList.toggle("status-banner--error", Boolean(isError));
   }
+
+  async function loadMovies() {
+    const selectEl = document.getElementById("movie-select");
+    if (selectEl) {
+      setSelectPlaceholder(selectEl, "Loading movies...");
+    }
+    setQuizStatus("Loading movies from the server...", false);
+
+    try {
+      movies = await fetchMoviesFromApi();
+      populateMovieSelect(movies);
+      setQuizStatus("", false);
+    } catch (_error) {
+      movies = [];
+      if (selectEl) {
+        setSelectPlaceholder(selectEl, "Unable to load movies from server");
+      }
+      setQuizStatus("Could not load movies from the server. Make sure the backend is running.", true);
+    }
+  }
+
+  return {
+    getMovies: () => movies,
+    loadMovies,
+    setQuizStatus
+  };
 }
 
-// E10 Movie Night Finder Quiz: recommends a film from data.js + movies.json and pre-fills form
-function initMovieQuiz() {
+// E10 Movie Night Finder Quiz: recommends a film from the database and pre-fills form
+function initMovieQuiz(movieManager) {
   const quizForm = document.getElementById("quiz-form");
   const resultBox = document.getElementById("quiz-result");
   const titleEl = document.getElementById("quiz-match-title");
@@ -53,7 +86,7 @@ function initMovieQuiz() {
   const applyBtn = document.getElementById("apply-quiz-btn");
   const movieSelect = document.getElementById("movie-select");
 
-  if (!quizForm || !resultBox || !titleEl || !metaEl || !descEl || typeof getAllMovies !== "function") {
+  if (!quizForm || !resultBox || !titleEl || !metaEl || !descEl) {
     return;
   }
 
@@ -62,8 +95,9 @@ function initMovieQuiz() {
   quizForm.addEventListener("submit", (event) => {
     event.preventDefault();
 
-    const movies = getAllMovies();
+    const movies = movieManager.getMovies();
     if (movies.length === 0) {
+      movieManager.setQuizStatus("Movies are not loaded yet. Please start the server and reload.", true);
       return;
     }
 
@@ -144,7 +178,7 @@ function initCharCounter() {
   return updateCounter;
 }
 
-// R4 · Booking form validation: prevents reload, validates fields inline, shows textContent success
+// R4 · Booking form validation + POST /api/bookings persistence
 function initBookingForm(resetCounterFn) {
   const form = document.getElementById("booking-form");
   const fullNameInput = document.getElementById("full-name");
@@ -153,7 +187,10 @@ function initBookingForm(resetCounterFn) {
   const movieSelect = document.getElementById("movie-select");
   const dateInput = document.getElementById("screening-date");
   const ticketsInput = document.getElementById("tickets-count");
+  const noteInput = document.getElementById("booking-note");
+  const submitBtn = document.getElementById("booking-submit-btn");
   const successBox = document.getElementById("form-success");
+  const serverErrorBox = document.getElementById("form-server-error");
 
   const errorMap = {
     fullName: document.getElementById("error-full-name"),
@@ -190,6 +227,23 @@ function initBookingForm(resetCounterFn) {
     }
   }
 
+  function showServerError(message) {
+    if (!serverErrorBox) {
+      return;
+    }
+    serverErrorBox.textContent = message;
+    serverErrorBox.classList.add("is-visible");
+  }
+
+  function clearMessages() {
+    successBox.classList.remove("is-visible");
+    successBox.textContent = "";
+    if (serverErrorBox) {
+      serverErrorBox.classList.remove("is-visible");
+      serverErrorBox.textContent = "";
+    }
+  }
+
   const fieldPairs = [
     [fullNameInput, errorMap.fullName],
     [emailInput, errorMap.email],
@@ -206,10 +260,9 @@ function initBookingForm(resetCounterFn) {
     });
   });
 
-  form.addEventListener("submit", (event) => {
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    successBox.classList.remove("is-visible");
-    successBox.textContent = "";
+    clearMessages();
 
     let isValid = true;
 
@@ -269,18 +322,68 @@ function initBookingForm(resetCounterFn) {
       return;
     }
 
-    const ticketLabel = rawTickets === 1 ? "ticket" : "tickets";
-    successBox.textContent = `Booking confirmed for ${fullName}: ${rawTickets} ${ticketLabel} to "${selectedMovie}" on ${selectedDate}. Confirmation sent to ${email}.`;
-    successBox.classList.add("is-visible");
+    const payload = {
+      fullName,
+      email,
+      phone,
+      movieName: selectedMovie,
+      screeningDate: selectedDate,
+      ticketsCount: rawTickets,
+      note: noteInput ? noteInput.value.trim() : ""
+    };
 
-    form.reset();
-    if (typeof resetCounterFn === "function") {
-      resetCounterFn();
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Saving Booking...";
+    }
+
+    try {
+      const response = await fetch("/api/bookings", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+      });
+
+      let responseData = null;
+      try {
+        responseData = await response.json();
+      } catch (_parseError) {
+        responseData = null;
+      }
+
+      if (!response.ok) {
+        const message = responseData && responseData.error
+          ? responseData.error
+          : `Booking failed (HTTP ${response.status}).`;
+        showServerError(message);
+        return;
+      }
+
+      const saved = responseData || payload;
+      const ticketCount = Number(saved.ticketsCount) || rawTickets;
+      const ticketLabel = ticketCount === 1 ? "ticket" : "tickets";
+      successBox.textContent = `Booking confirmed (#${saved.id ?? "saved"}) for ${saved.fullName}: ${ticketCount} ${ticketLabel} to "${saved.movieName}" on ${saved.screeningDate}. Confirmation sent to ${saved.email}.`;
+      successBox.classList.add("is-visible");
+
+      form.reset();
+      if (typeof resetCounterFn === "function") {
+        resetCounterFn();
+      }
+    } catch (_networkError) {
+      showServerError("Could not connect to the server. Please make sure the server and database are running.");
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Confirm Booking";
+      }
     }
   });
 }
 
-populateMovieSelect();
-initMovieQuiz();
+const bookingMovieManager = createBookingMovieManager();
+bookingMovieManager.loadMovies();
+initMovieQuiz(bookingMovieManager);
 const resetCharCounter = initCharCounter();
 initBookingForm(resetCharCounter);

@@ -1,5 +1,5 @@
 /*
-   R1  Burger menu | R2  Dark / light theme | Watchlist badge sync
+   R1  Burger menu | R2  Dark / light theme | Watchlist badge sync | Scroll to top | API fetch helper
 */
 
 const STORAGE_KEYS = {
@@ -62,6 +62,29 @@ function updateThemeButtonLabel(themeBtn) {
   themeBtn.setAttribute("aria-pressed", String(isDark));
 }
 
+// Scroll-to-top button shared across all pages
+function initScrollToTop() {
+  const button = document.getElementById("scroll-top-btn");
+  if (!button) {
+    return;
+  }
+
+  function updateVisibility() {
+    if (window.scrollY > 300) {
+      button.classList.add("is-visible");
+    } else {
+      button.classList.remove("is-visible");
+    }
+  }
+
+  window.addEventListener("scroll", updateVisibility);
+  button.addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  updateVisibility();
+}
+
 // Reads saved movie IDs from localStorage safely
 function getSavedMovieIds() {
   const raw = localStorage.getItem(STORAGE_KEYS.savedMovies);
@@ -90,9 +113,34 @@ function updateSavedBadge() {
 
 // Formats ticket prices in Kazakhstani Tenge (KZT)
 function formatPriceKzt(amount) {
-  return `${amount.toLocaleString("en-US")} KZT`;
+  return `${Number(amount).toLocaleString("en-US")} KZT`;
+}
+
+// Fetches all movies from the backend API
+async function fetchMoviesFromApi() {
+  const response = await fetch("/api/movies");
+  if (!response.ok) {
+    let errorMessage = `Failed to load movies (HTTP ${response.status})`;
+    try {
+      const errorData = await response.json();
+      if (errorData && errorData.error) {
+        errorMessage = errorData.error;
+      }
+    } catch (_parseError) {
+      // Keep default status message when body is not JSON
+    }
+    throw new Error(errorMessage);
+  }
+
+  const data = await response.json();
+  if (!Array.isArray(data)) {
+    throw new Error("Server returned an unexpected movie list format.");
+  }
+
+  return data;
 }
 
 initBurgerMenu();
 initThemeToggle();
+initScrollToTop();
 updateSavedBadge();

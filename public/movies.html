@@ -8,18 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
-  <style>
-    .movie-card-media {
-      aspect-ratio: 2 / 3;
-    }
-
-    .movie-card-media img {
-      object-fit: contain;
-    }
-  </style>
   <script src="js/common.js" defer></script>
-  <script src="js/data.js" defer></script>
-  <script src="js/data-loader.js" data-json-src="data/movies.json" defer></script>
   <script src="js/movies.js" defer></script>
 </head>
 <body>
@@ -30,7 +19,7 @@
         <span>Lumière Cinema</span>
       </a>
 
-      <nav>
+      <nav aria-label="Primary navigation">
         <ul class="nav-menu" id="nav-menu">
           <li><a href="index.html" class="nav-link">Home</a></li>
           <li><a href="movies.html" class="nav-link active" aria-current="page">Movies</a></li>
@@ -41,11 +30,11 @@
       </nav>
 
       <div class="header-actions">
-        <a href="movies.html" class="saved-badge-link">
+        <a href="movies.html" class="saved-badge-link" aria-label="View saved movies in watchlist">
           ♥ <span id="saved-count">0</span>
         </a>
         <button type="button" id="theme-toggle" class="theme-toggle" aria-pressed="false">☾ Dark</button>
-        <button type="button" id="burger-btn" class="burger-btn" aria-expanded="false" aria-controls="nav-menu">
+        <button type="button" id="burger-btn" class="burger-btn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-menu">
           <span class="burger-line"></span>
           <span class="burger-line"></span>
           <span class="burger-line"></span>
@@ -87,7 +76,7 @@
           </div>
 
           <div class="filter-bar">
-            <div class="filter-buttons" id="genre-filters" role="group">
+            <div class="filter-buttons" id="genre-filters" role="group" aria-label="Filter movies by genre">
               <button type="button" class="filter-btn active" data-category="all">All</button>
               <button type="button" class="filter-btn" data-category="action">Action</button>
               <button type="button" class="filter-btn" data-category="drama">Drama</button>
@@ -95,9 +84,11 @@
               <button type="button" class="filter-btn" data-category="animation">Animation</button>
               <button type="button" class="filter-btn" data-category="watchlist">In Watchlist</button>
             </div>
-            <span id="results-summary" class="results-summary">Showing 14 movies</span>
+            <span id="results-summary" class="results-summary">Loading movies...</span>
           </div>
         </div>
+
+        <div id="catalog-status" class="status-banner" role="status" aria-live="polite">Loading movies from the server...</div>
 
         <div id="movies-grid" class="cards-grid" aria-live="polite"></div>
 
@@ -109,6 +100,8 @@
       </div>
     </section>
   </main>
+
+  <button type="button" id="scroll-top-btn" class="scroll-top-btn" aria-label="Scroll back to top">↑ Top</button>
 
   <footer class="site-footer">
     <div class="container footer-inner">

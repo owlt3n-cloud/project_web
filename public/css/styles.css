@@ -71,6 +71,7 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  overflow-x: clip;
 }
 
 body.modal-open {
@@ -436,6 +437,7 @@ body.dark .btn-primary {
   padding: 14px 18px;
   background-color: var(--surface);
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 10px;
@@ -575,6 +577,23 @@ body.dark .btn-primary {
   gap: 12px;
   padding: 16px 20px;
   border-top: 1px solid var(--border);
+}
+
+.slider-controls-stacked {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.slider-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.slider-dots-centered {
+  justify-content: center;
 }
 
 .slider-nav-group {
@@ -769,7 +788,7 @@ body.dark .filter-btn.active {
 
 .movie-card-media {
   position: relative;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 2 / 3;
   overflow: hidden;
   background-color: var(--surface-muted);
 }
@@ -777,7 +796,7 @@ body.dark .filter-btn.active {
 .movie-card-media img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .movie-genre-pill {
@@ -814,8 +833,9 @@ body.dark .filter-btn.active {
 
 .movie-meta {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 10px;
+  gap: 6px 10px;
   font-size: 0.82rem;
   color: var(--text-muted);
   font-weight: 600;
@@ -837,6 +857,7 @@ body.dark .filter-btn.active {
 
 .movie-card-footer {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
@@ -1140,6 +1161,7 @@ body.dark .countdown-banner {
   background-color: var(--primary-soft);
   border: 1px solid var(--primary);
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
@@ -1306,7 +1328,8 @@ body.dark .countdown-banner {
   gap: 6px;
 }
 
-.field-group label {
+.field-group label,
+.field-group .field-label {
   font-size: 0.88rem;
   font-weight: 700;
 }
@@ -1355,6 +1378,136 @@ body.dark .countdown-banner {
   display: block;
 }
 
+.form-error-banner {
+  display: none;
+  padding: 16px 18px;
+  border-radius: var(--radius-sm);
+  background-color: var(--danger-soft);
+  border: 1px solid var(--danger);
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.form-error-banner.is-visible {
+  display: block;
+}
+
+.status-banner {
+  padding: 16px 20px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  color: var(--text-muted);
+  font-weight: 600;
+  margin-bottom: 20px;
+}
+
+.status-banner--error {
+  background-color: var(--danger-soft);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.status-banner--success {
+  background-color: var(--success-soft);
+  border-color: var(--success);
+  color: var(--success);
+}
+
+/*
+   Admin Page: Bookings, Add Card & Delete Card
+*/
+
+.admin-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.admin-layout {
+  display: grid;
+  grid-template-columns: 0.95fr 1.05fr;
+  gap: 28px;
+  align-items: start;
+}
+
+.admin-panel-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.admin-panel-header > div {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.admin-panel-header h2 {
+  margin: 0;
+}
+
+.admin-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.admin-item {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg);
+  padding: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.admin-item-content {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.admin-item-title {
+  margin: 0 0 4px;
+  font-size: 1.05rem;
+  font-family: var(--font-serif);
+}
+
+.admin-item-meta {
+  margin: 0 0 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.admin-item-text {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.btn-danger {
+  background-color: var(--danger);
+  color: #ffffff;
+  padding: 8px 16px;
+  font-size: 0.86rem;
+}
+
+.btn-danger:hover {
+  opacity: 0.9;
+}
+
+.btn-sm {
+  padding: 8px 16px;
+  font-size: 0.86rem;
+}
+
 /* 
    Footer
 */
@@ -1393,7 +1546,8 @@ body.dark .countdown-banner {
 @media (max-width: 980px) {
   .hero-grid,
   .planner-layout,
-  .booking-layout {
+  .booking-layout,
+  .admin-layout {
     grid-template-columns: 1fr;
   }
 

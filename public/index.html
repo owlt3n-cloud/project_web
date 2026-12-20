@@ -19,7 +19,7 @@
         <span>Lumière Cinema</span>
       </a>
 
-      <nav>
+      <nav aria-label="Primary navigation">
         <ul class="nav-menu" id="nav-menu">
           <li><a href="index.html" class="nav-link active" aria-current="page">Home</a></li>
           <li><a href="movies.html" class="nav-link">Movies</a></li>
@@ -30,11 +30,11 @@
       </nav>
 
       <div class="header-actions">
-        <a href="movies.html" class="saved-badge-link">
+        <a href="movies.html" class="saved-badge-link" aria-label="View saved movies in watchlist">
           ♥ <span id="saved-count">0</span>
         </a>
         <button type="button" id="theme-toggle" class="theme-toggle" aria-pressed="false">☾ Dark</button>
-        <button type="button" id="burger-btn" class="burger-btn" aria-expanded="false" aria-controls="nav-menu">
+        <button type="button" id="burger-btn" class="burger-btn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-menu">
           <span class="burger-line"></span>
           <span class="burger-line"></span>
           <span class="burger-line"></span>
@@ -135,15 +135,15 @@
             </figure>
           </div>
 
-          <div class="slider-controls" style="flex-direction: column; align-items: stretch;">
-            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+          <div class="slider-controls slider-controls-stacked">
+            <div class="slider-controls-row">
               <div class="slider-nav-group">
                 <button type="button" id="slider-prev" class="btn btn-secondary">← Previous</button>
                 <button type="button" id="slider-next" class="btn btn-secondary">Next →</button>
               </div>
               <span class="slider-counter" id="slider-counter">1 / 5</span>
             </div>
-            <div class="slider-dots" id="slider-dots" style="justify-content: center;"></div>
+            <div class="slider-dots slider-dots-centered" id="slider-dots"></div>
           </div>
         </div>
       </div>
@@ -229,7 +229,7 @@
     </section>
   </main>
 
-  <button type="button" id="scroll-top-btn" class="scroll-top-btn">↑ Top</button>
+  <button type="button" id="scroll-top-btn" class="scroll-top-btn" aria-label="Scroll back to top">↑ Top</button>
 
   <footer class="site-footer">
     <div class="container footer-inner">

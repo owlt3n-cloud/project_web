@@ -20,6 +20,7 @@ function initCinemaSlider() {
     const dot = document.createElement("button");
     dot.type = "button";
     dot.className = "slider-dot";
+    dot.setAttribute("aria-label", "Go to slide " + (index + 1));
 
     dot.addEventListener("click", () => showSlide(index));
     dotsContainer.appendChild(dot);
@@ -79,25 +80,4 @@ function initCinemaSlider() {
   showSlide(0);
 }
 
-function initScrollToTop() {
-  const button = document.getElementById("scroll-top-btn");
-  if (!button) return;
-
-  function updateVisibility() {
-    if (window.scrollY > 300) {
-      button.classList.add("is-visible");
-    } else {
-      button.classList.remove("is-visible");
-    }
-  }
-
-  window.addEventListener("scroll", updateVisibility);
-  button.addEventListener("click", () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  });
-
-  updateVisibility();
-}
-
 initCinemaSlider();
-initScrollToTop();

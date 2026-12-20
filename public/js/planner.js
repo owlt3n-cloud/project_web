@@ -1,5 +1,5 @@
 /*
-   E7  Live cost calculator | E8  FAQ Accordion
+   E7  Live cost calculator | E8  FAQ Accordion | Watchlist summary from server API
 */
 
 const TICKET_LIMITS = {
@@ -22,7 +22,6 @@ function initTicketCalculator() {
     return;
   }
 
-  // Shows a message next to the quantity field, or clears it when the text is empty
   function showQuantityMessage(message) {
     qtyInput.classList.toggle("is-invalid", message !== "");
     if (qtyErrorEl) {
@@ -30,7 +29,6 @@ function initTicketCalculator() {
     }
   }
 
-  // Reads the ticket quantity; a wrong value gets a message and is replaced by the nearest allowed one
   function readTicketQuantity() {
     const typedValue = qtyInput.value.trim();
     const quantity = Number(typedValue);
@@ -54,7 +52,6 @@ function initTicketCalculator() {
     return quantity;
   }
 
-  // Returns one object per ticked extra: its name and its cost for this order
   function getSelectedExtras(quantity) {
     const checkedInputs = Array.from(addonInputs).filter((checkbox) => checkbox.checked);
 
@@ -70,7 +67,6 @@ function initTicketCalculator() {
     });
   }
 
-  // Rebuilds the list under the total: one line for every selected extra
   function renderExtrasList(extras) {
     if (!extrasListEl) {
       return;
@@ -103,49 +99,44 @@ function initTicketCalculator() {
   calculateTotal();
 }
 
-// Displays saved watchlist movie titles read from localStorage
-function renderWatchlistSummary() {
+// Displays saved watchlist movie titles read from localStorage + matched against /api/movies
+async function renderWatchlistSummary() {
   const listEl = document.getElementById("saved-watchlist-list");
-  if (!listEl || typeof getAllMovies !== "function") {
+  if (!listEl || typeof fetchMoviesFromApi !== "function") {
     return;
   }
 
-  function renderSummary(movies, state) {
-    const savedIds = getSavedMovieIds();
+  function setSingleMessage(text) {
     listEl.replaceChildren();
+    const item = document.createElement("li");
+    item.textContent = text;
+    listEl.appendChild(item);
+  }
 
-    if (savedIds.length === 0) {
-      const emptyItem = document.createElement("li");
-      emptyItem.textContent = "No movies saved yet. Visit Movies to add films to your watchlist.";
-      listEl.appendChild(emptyItem);
-      return;
-    }
+  const savedIds = getSavedMovieIds();
+  if (savedIds.length === 0) {
+    setSingleMessage("No movies saved yet. Visit Movies to add films to your watchlist.");
+    return;
+  }
 
+  setSingleMessage("Loading saved watchlist movies...");
+
+  try {
+    const movies = await fetchMoviesFromApi();
     const savedMovies = movies.filter((movie) => savedIds.includes(movie.id));
     if (savedMovies.length === 0) {
-      const statusItem = document.createElement("li");
-      statusItem.textContent = state && !state.settled
-        ? "Loading saved watchlist movies..."
-        : "Saved movies could not be matched in the available catalog.";
-      listEl.appendChild(statusItem);
+      setSingleMessage("Saved movies could not be matched in the current catalog.");
       return;
     }
 
+    listEl.replaceChildren();
     savedMovies.forEach((movie) => {
       const item = document.createElement("li");
       item.textContent = `${movie.name} (${movie.categoryLabel} · ${formatPriceKzt(movie.price)})`;
       listEl.appendChild(item);
     });
-  }
-
-  const initialState = typeof getMoviesLoadState === "function"
-    ? getMoviesLoadState()
-    : { settled: true, jsonLoaded: false };
-
-  renderSummary(getAllMovies(), initialState);
-
-  if (typeof onMoviesReady === "function") {
-    onMoviesReady(renderSummary);
+  } catch (_error) {
+    setSingleMessage("Could not load saved watchlist details from the server.");
   }
 }
 
@@ -159,7 +150,6 @@ function initFaqAccordion() {
   const items = Array.from(accordion.querySelectorAll(".faq-item"));
   const buttons = items.map((item) => item.querySelector(".faq-question"));
 
-  // Opens or closes one question: class for the look, aria-expanded for screen readers, + / − icon
   function setFaqItemOpen(item, isOpen) {
     const button = item.querySelector(".faq-question");
     const icon = item.querySelector(".faq-icon");
@@ -182,7 +172,6 @@ function initFaqAccordion() {
       }
     });
 
-    // Keyboard: arrow keys move between questions and loop at the ends, Home / End jump to first / last
     button.addEventListener("keydown", (event) => {
       let targetIndex = -1;
 

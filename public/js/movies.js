@@ -1,22 +1,44 @@
-function initMoviesCatalog() {
+async function initMoviesCatalog() {
   const grid = document.getElementById("movies-grid");
   const emptyState = document.getElementById("empty-state");
   const summary = document.getElementById("results-summary");
+  const statusBanner = document.getElementById("catalog-status");
   const search = document.getElementById("movie-search");
   const sort = document.getElementById("movie-sort");
   const filters = document.querySelectorAll("#genre-filters .filter-btn");
   const reset = document.getElementById("reset-filters-btn");
 
-  if (!grid || !emptyState || !summary || typeof getAllMovies !== "function") {
+  if (!grid || !emptyState || !summary || typeof fetchMoviesFromApi !== "function") {
     return;
   }
 
+  let catalogMovies = [];
+  let hasLoaded = false;
+  let hasLoadError = false;
   let category = "all";
   let query = "";
   let order = "default";
 
+  function showStatus(message, isError) {
+    if (!statusBanner) {
+      return;
+    }
+    statusBanner.textContent = message;
+    statusBanner.classList.remove("is-hidden");
+    statusBanner.classList.toggle("status-banner--error", Boolean(isError));
+  }
+
+  function hideStatus() {
+    if (!statusBanner) {
+      return;
+    }
+    statusBanner.textContent = "";
+    statusBanner.classList.add("is-hidden");
+    statusBanner.classList.remove("status-banner--error");
+  }
+
   function getMovies() {
-    let movies = getAllMovies();
+    let movies = catalogMovies.slice();
 
     // фильтр
     if (category === "watchlist") {
@@ -30,7 +52,7 @@ function initMoviesCatalog() {
     const searchText = query.trim().toLowerCase();
     if (searchText !== "") {
       movies = movies.filter((movie) => {
-        const movieText = (movie.name + " " + movie.director + " " + movie.description).toLowerCase();
+        const movieText = `${movie.name} ${movie.director || ""} ${movie.description || ""}`.toLowerCase();
         return movieText.includes(searchText);
       });
     }
@@ -150,15 +172,24 @@ function initMoviesCatalog() {
   }
 
   function render() {
+    if (!hasLoaded) {
+      return;
+    }
+
+    if (hasLoadError) {
+      grid.replaceChildren();
+      grid.classList.add("is-hidden");
+      emptyState.classList.add("is-hidden");
+      summary.textContent = "Movies unavailable";
+      return;
+    }
+
     const movies = getMovies();
     const savedIds = getSavedMovieIds();
 
     grid.replaceChildren();
 
-    let movieWord = "movies";
-    if (movies.length === 1) {
-      movieWord = "movie";
-    }
+    const movieWord = movies.length === 1 ? "movie" : "movies";
     summary.textContent = "Showing " + movies.length + " " + movieWord;
 
     if (movies.length === 0) {
@@ -194,17 +225,10 @@ function initMoviesCatalog() {
   // выбор категории
   filters.forEach((button) => {
     button.addEventListener("click", () => {
-      category = button.dataset.category;
-      if (!category) {
-        category = "all";
-      }
+      category = button.dataset.category || "all";
 
       filters.forEach((item) => {
-        if (item === button) {
-          item.classList.add("active");
-        } else {
-          item.classList.remove("active");
-        }
+        item.classList.toggle("active", item === button);
       });
 
       render();
@@ -226,25 +250,32 @@ function initMoviesCatalog() {
       }
 
       filters.forEach((button) => {
-        if (button.dataset.category === "all") {
-          button.classList.add("active");
-        } else {
-          button.classList.remove("active");
-        }
+        button.classList.toggle("active", button.dataset.category === "all");
       });
 
       render();
     });
   }
 
-  render();
+  grid.classList.add("is-hidden");
+  emptyState.classList.add("is-hidden");
+  summary.textContent = "Loading movies...";
+  showStatus("Loading movies from the server...", false);
 
-  if (typeof onMoviesReady === "function") {
-    onMoviesReady((_movies, state) => {
-      if (state.jsonLoaded) {
-        render();
-      }
-    });
+  try {
+    catalogMovies = await fetchMoviesFromApi();
+    hasLoaded = true;
+    hasLoadError = false;
+    hideStatus();
+    render();
+  } catch (error) {
+    hasLoaded = true;
+    hasLoadError = true;
+    showStatus(
+      "Could not load movies from the server. Please make sure the server and PostgreSQL database are running.",
+      true
+    );
+    render();
   }
 }
 

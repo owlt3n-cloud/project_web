@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lumière Cinema — Admin Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/common.js" defer></script>
+  <script src="js/admin.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-mark">LC</span>
+        <span>Lumière Cinema</span>
+      </a>
+
+      <nav aria-label="Primary navigation">
+        <ul class="nav-menu" id="nav-menu">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="movies.html" class="nav-link">Movies</a></li>
+          <li><a href="events.html" class="nav-link">Events</a></li>
+          <li><a href="planner.html" class="nav-link">Planner</a></li>
+          <li><a href="booking.html" class="nav-link">Booking</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <a href="movies.html" class="saved-badge-link" aria-label="View saved movies in watchlist">
+          ♥ <span id="saved-count">0</span>
+        </a>
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-pressed="false">☾ Dark</button>
+        <button type="button" id="burger-btn" class="burger-btn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-menu">
+          <span class="burger-line"></span>
+          <span class="burger-line"></span>
+          <span class="burger-line"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-banner">
+      <div class="container">
+        <span class="eyebrow">Staff Control Panel</span>
+        <h1>Cinema Admin Dashboard</h1>
+        <p>
+          Review incoming visitor booking submissions, add new films to the database catalog, or remove outdated cards.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container admin-stack">
+        <!-- Block 1: Visitor Submissions -->
+        <div class="panel">
+          <div class="admin-panel-header">
+            <div>
+              <h2>Visitor Booking Submissions</h2>
+              <p class="panel-intro">Loaded live from PostgreSQL via <code>GET /api/bookings</code>.</p>
+            </div>
+            <button type="button" id="refresh-bookings-btn" class="btn btn-secondary btn-sm">Refresh Bookings</button>
+          </div>
+          <div id="bookings-status" class="status-banner" role="status" aria-live="polite">Loading bookings...</div>
+          <div id="bookings-list" class="admin-list"></div>
+        </div>
+
+        <div class="admin-layout">
+          <!-- Block 2: Add Movie Card Form -->
+          <div class="panel">
+            <h2>Add a Movie Card</h2>
+            <p class="panel-intro">
+              Adds a new screening directly to PostgreSQL via <code>POST /api/movies</code>.
+            </p>
+
+            <form id="add-movie-form" class="booking-form" novalidate>
+              <div class="field-group">
+                <label for="movie-name">Title *</label>
+                <input type="text" id="movie-name" class="input-field" placeholder="e.g. Arrival" maxlength="150">
+              </div>
+
+              <div class="form-row-2">
+                <div class="field-group">
+                  <label for="movie-category">Category *</label>
+                  <select id="movie-category" class="select-field">
+                    <option value="sci-fi">Sci-Fi</option>
+                    <option value="action">Action</option>
+                    <option value="drama">Drama</option>
+                    <option value="animation">Animation</option>
+                  </select>
+                </div>
+
+                <div class="field-group">
+                  <label for="movie-category-label">Category Label</label>
+                  <input type="text" id="movie-category-label" class="input-field" placeholder="e.g. Sci-Fi / Mystery" maxlength="50">
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="field-group">
+                  <label for="movie-director">Director *</label>
+                  <input type="text" id="movie-director" class="input-field" placeholder="e.g. Denis Villeneuve" maxlength="150">
+                </div>
+
+                <div class="field-group">
+                  <label for="movie-price">Price (KZT) *</label>
+                  <input type="number" id="movie-price" class="input-field" min="100" step="100" value="2800">
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="field-group">
+                  <label for="movie-year">Release Year *</label>
+                  <input type="number" id="movie-year" class="input-field" min="1895" max="2100" value="2026">
+                </div>
+
+                <div class="field-group">
+                  <label for="movie-duration-minutes">Duration (minutes) *</label>
+                  <input type="number" id="movie-duration-minutes" class="input-field" min="1" max="600" value="116">
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="field-group">
+                  <label for="movie-rating">Age Rating</label>
+                  <input type="text" id="movie-rating" class="input-field" value="12+" maxlength="10">
+                </div>
+
+                <div class="field-group">
+                  <label for="movie-mood">Quiz Mood</label>
+                  <select id="movie-mood" class="select-field">
+                    <option value="thrilling">Thrilling</option>
+                    <option value="emotional">Emotional</option>
+                    <option value="light">Light</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="field-group">
+                  <label for="movie-style">Quiz Visual Style</label>
+                  <select id="movie-style" class="select-field">
+                    <option value="futuristic">Futuristic</option>
+                    <option value="real">Real-World</option>
+                    <option value="animated">Animated</option>
+                  </select>
+                </div>
+
+                <div class="field-group">
+                  <label for="movie-image">Poster Image Path</label>
+                  <input type="text" id="movie-image" class="input-field" list="poster-options" value="images/movie-orbital.jpg" placeholder="images/movie-orbital.jpg">
+                  <datalist id="poster-options">
+                    <option value="images/movie-orbital.jpg"></option>
+                    <option value="images/movie-metro.jpg"></option>
+                    <option value="images/movie-winter.jpg"></option>
+                    <option value="images/movie-sparrow.jpg"></option>
+                    <option value="images/movie-desert.jpg"></option>
+                    <option value="images/movie-velocity.jpg"></option>
+                    <option value="images/movie-lanterns.jpg"></option>
+                    <option value="images/movie-cloud.jpg"></option>
+                    <option value="images/movie-archive.jpg"></option>
+                    <option value="images/movie-steppe.jpg"></option>
+                  </datalist>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label for="movie-description">Description *</label>
+                <textarea id="movie-description" class="textarea-field" rows="3" placeholder="Short synopsis shown on the movie card..."></textarea>
+              </div>
+
+              <button type="submit" id="add-movie-btn" class="btn btn-primary">Add Movie Card</button>
+
+              <div id="add-movie-error" class="form-error-banner" role="alert" aria-live="polite"></div>
+              <div id="add-movie-success" class="form-success" role="status" aria-live="polite"></div>
+            </form>
+          </div>
+
+          <!-- Block 3: Manage Movie Cards (Delete) -->
+          <div class="panel">
+            <div class="admin-panel-header">
+              <div>
+                <h2>Manage Movie Cards</h2>
+                <p class="panel-intro">Delete any card from the live catalog via <code>DELETE /api/movies/:id</code>.</p>
+              </div>
+              <button type="button" id="refresh-movies-btn" class="btn btn-secondary btn-sm">Refresh Movies</button>
+            </div>
+            <div id="admin-movies-status" class="status-banner" role="status" aria-live="polite">Loading movies...</div>
+            <div id="admin-movies-list" class="admin-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <button type="button" id="scroll-top-btn" class="scroll-top-btn" aria-label="Scroll back to top">↑ Top</button>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© 2026 Lumière Cinema · Abay Ave 48, Almaty</p>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="movies.html">Movies</a>
+        <a href="events.html">Events</a>
+        <a href="planner.html">Planner &amp; FAQ</a>
+        <a href="booking.html">Book Tickets</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
