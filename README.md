@@ -6,7 +6,8 @@ Lumière Cinema is a full-stack web application for an independent cinema in Alm
 
 | Member | Pages & Components |
 | :--- | :--- |
-| **Aziz** | `index.html`, `movies.html`, `home.js`, `js/movies.js` (gallery slider, catalog search, genre filters, price/title sorting, Watchlist) |
+| **Aziz** | `index.html`, `movies.html`, `home.js`, `js/movies.js` (gallery slider, catalog search, genre filters, price/title sorting, Watchlist)
+importing TMDB|
 | **Valentin** | |
 | **Aikyn** | |
 | **Ruslan** | |
