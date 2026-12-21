@@ -6,11 +6,11 @@ Lumière Cinema is a full-stack web application for an independent cinema in Alm
 
 | Member | Pages & Components |
 | :--- | :--- |
-| **Aziz** | `index.html`, `movies.html`, `js/home.js`, `js/movies.js` (gallery slider, catalog search, genre filters, price/title sorting, Watchlist `localStorage` + API loading) |
-| **Valentin** | `events.html`, `js/events.js` (live Almaty premiere countdown timer, accessible event modal window with `Esc`/focus trap) |
-| **Aikyn** | `planner.html`, `js/planner.js` (live ticket & snack cost calculator, FAQ keyboard-accessible accordion, Watchlist API summary) |
-| **Ruslan** | `booking.html`, `js/booking.js`, `admin.html`, `js/admin.js`, `server.js`, `database/` (booking form validation & `POST /api/bookings`, character counter, Movie Night Finder quiz, Express API, PostgreSQL schema/seed, admin panel) |
-| **All Members** | `js/common.js`, `css/styles.css` (burger menu, dark/light theme, shared scroll-to-top button, 375px responsive layout, `README.md`, presentation) |
+| **Aziz** | |
+| **Valentin** | |
+| **Aikyn** | |
+| **Ruslan** | |
+| **All Members** | |
 
 ## Midterm Fixes
 
