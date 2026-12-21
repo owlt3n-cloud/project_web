@@ -16,12 +16,6 @@ async function initMoviesCatalog() {
   let category = "all";
   let query = "";
   let order = sort ? sort.value : "default";
-  const excludedDemoTitles = new Set([
-    "orbital echoes", "the last metro", "winter in almaty", "clockwork sparrow",
-    "desert signal", "silver velocity", "paper lanterns", "cloud harbor",
-    "shadow archive", "steppe symphony"
-  ]);
-
   const trailerModal = document.createElement("div");
   trailerModal.className = "modal-backdrop";
   trailerModal.setAttribute("role", "dialog");
@@ -34,7 +28,10 @@ async function initMoviesCatalog() {
   closeTrailer.type = "button";
   closeTrailer.className = "modal-close";
   closeTrailer.setAttribute("aria-label", "Close trailer");
-  closeTrailer.textContent = "×";
+  const closeTrailerIcon = document.createElement("span");
+  closeTrailerIcon.className = "modal-close-icon";
+  closeTrailerIcon.textContent = "×";
+  closeTrailer.appendChild(closeTrailerIcon);
 
   const trailerTitle = document.createElement("h2");
   trailerTitle.className = "modal-title";
@@ -112,7 +109,7 @@ async function initMoviesCatalog() {
   }
 
   function getMovies() {
-    let movies = catalogMovies.filter((movie) => !excludedDemoTitles.has(String(movie.name || "").trim().toLowerCase()));
+    let movies = catalogMovies.slice();
     if (category === "watchlist") {
       const savedIds = getSavedMovieIds();
       movies = movies.filter((movie) => savedIds.includes(movie.id));
@@ -161,7 +158,10 @@ async function initMoviesCatalog() {
     const age = document.createElement("span");
     age.className = "movie-rating-pill";
     age.textContent = movie.rating || "12+";
-    media.append(image, genre, age);
+    const hoverDescription = document.createElement("p");
+    hoverDescription.className = "movie-card-hover-description";
+    hoverDescription.textContent = movie.description || "";
+    media.append(image, genre, age, hoverDescription);
 
     const body = document.createElement("div");
     body.className = "movie-card-body";
@@ -176,11 +176,7 @@ async function initMoviesCatalog() {
     const title = document.createElement("h2");
     title.className = "movie-title";
     title.textContent = movie.name;
-    const description = document.createElement("p");
-    description.className = "movie-description";
-    description.textContent = movie.description || "";
-
-    body.append(meta, title, description);
+    body.append(meta, title);
 
     if (Number.isFinite(Number(movie.tmdbRating)) && Number(movie.tmdbRating) > 0) {
       const score = document.createElement("p");

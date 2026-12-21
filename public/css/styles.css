@@ -778,12 +778,12 @@ body.dark .filter-btn.active {
   display: flex;
   flex-direction: column;
   box-shadow: var(--shadow-sm);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: box-shadow 0.2s ease;
 }
 
 .movie-card:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-md);
+  transform: none;
+  box-shadow: var(--shadow-sm);
 }
 
 .movie-card-media {
@@ -793,10 +793,64 @@ body.dark .filter-btn.active {
   background-color: var(--surface-muted);
 }
 
+.movie-card-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.08) 18%, rgba(0, 0, 0, 0.88) 100%);
+  opacity: 0;
+  transition: opacity 0.22s ease;
+  pointer-events: none;
+}
+
 .movie-card-media img {
   width: 100%;
   height: 100%;
   object-fit: contain;
+  transition: filter 0.22s ease;
+}
+
+.movie-card-hover-description {
+  position: absolute;
+  z-index: 2;
+  right: 18px;
+  bottom: 18px;
+  left: 18px;
+  max-height: 58%;
+  margin: 0;
+  overflow: hidden;
+  color: #fff;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.movie-card:hover .movie-card-media img,
+.movie-card:focus-within .movie-card-media img {
+  filter: brightness(0.42);
+}
+
+.movie-card:hover .movie-card-media::after,
+.movie-card:focus-within .movie-card-media::after,
+.movie-card:hover .movie-card-hover-description,
+.movie-card:focus-within .movie-card-hover-description {
+  opacity: 1;
+}
+
+.movie-card:hover .movie-card-hover-description,
+.movie-card:focus-within .movie-card-hover-description {
+  transform: translateY(0);
+}
+
+.movie-genre-pill,
+.movie-rating-pill {
+  z-index: 3;
 }
 
 .movie-genre-pill {
@@ -1057,9 +1111,19 @@ body.dark .countdown-banner {
   border-radius: 999px;
   border: 1px solid var(--border);
   background-color: var(--surface-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
   font-size: 1.25rem;
   line-height: 1;
   cursor: pointer;
+}
+
+.modal-close-icon {
+  display: block;
+  line-height: 1;
+  transform: translateY(-2px);
 }
 
 .modal-close:hover {

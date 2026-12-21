@@ -20,45 +20,63 @@ Lumière Cinema is a full-stack web application for an independent cinema in Alm
 | Orphan `<label>` without `for` in Planner addons and missing `aria-label` attributes on nav/controls | Replaced `<label>` group heading with `<span class="field-label">`, added missing `aria-label` attributes on `<nav>`, filter group, burger button, watchlist badge, and slider dots | `public/planner.html`, `public/index.html`, `public/movies.html`, `public/js/home.js` |
 | Inline `<style>` and inline `style="..."` rules mixed with layout CSS; tight flex rows near 375px width | Moved card media and slider control styles into `css/styles.css`, added `overflow-x: clip` and `flex-wrap: wrap` to caption, card meta/footer, and calculator total rows | `public/css/styles.css`, `public/index.html`, `public/movies.html` |
 
-## How to Run on a New Computer
+## Local Setup and TMDB Movie Import
 
-1. **Prerequisites**
-   - Install **Node.js** (v18 or newer) and **npm**.
-   - Install and start **PostgreSQL** (e.g., PostgreSQL 18 on `localhost:5432`).
-2. **Clone the repository and install dependencies**
-   ```bash
-   git clone <repository-url>
-   cd project_web
-   npm install
-   ```
-3. **Create the `.env` file**
-   - Copy `.env.example` to `.env`:
-     ```bash
-     cp .env.example .env
-     ```
-   - Open `.env` and set your local PostgreSQL password in `PGPASSWORD` (and adjust `PGUSER`, `PGDATABASE`, or `PORT` if needed).
-4. **Create and seed the PostgreSQL database**
-   ```bash
-   createdb -U postgres lumiere_cinema
-   psql -U postgres -d lumiere_cinema -f database/schema.sql
-   psql -U postgres -d lumiere_cinema -f database/seed.sql
-   ```
-5. **Start the server and open the website**
-   ```bash
-   npm start
-   ```
-   - Public website: `http://localhost:3000`
-   - Admin dashboard (not linked in the public menu): `http://localhost:3000/admin.html`
+### Prerequisites
+
+Install Node.js 18 or newer and PostgreSQL. Keep the TMDB access token and database password in the local .env file; do not commit that file.
+
+### Fresh database
+
+Run these commands from the repository folder. The base schema script resets its tables, so use it only with a new or disposable database.
+
+~~~powershell
+npm.cmd install
+Copy-Item .env.example .env
+~~~
+
+Edit .env and set PGHOST, PGPORT, PGDATABASE, PGUSER, PGPASSWORD, and TMDB_ACCESS_TOKEN. TMDB_IMPORT_PAGES=5 imports up to about 100 popular movies.
+
+Create the database and its tables. If PostgreSQL tools are not on PATH, use their full paths (for example, C:\Program Files\PostgreSQL\18\bin\createdb.exe).
+
+~~~powershell
+createdb -U postgres lumiere_cinema
+psql -U postgres -d lumiere_cinema -f database/schema.sql
+psql -U postgres -d lumiere_cinema -f database/02_tmdb_catalog.sql
+psql -U postgres -d lumiere_cinema -f database/04_remove_legacy_demo_movies.sql
+node .\scripts\import-tmdb.js
+npm.cmd start
+~~~
+
+Open http://localhost:3000 and http://localhost:3000/movies.html. The importer fetches movie details, genres, directors, cast, poster URLs, ratings, and YouTube trailer keys from TMDB, then stores them in PostgreSQL. It uses an upsert on the TMDB movie ID, so importing again updates matching records instead of creating duplicates.
+
+### Existing database
+
+Do not rerun database/schema.sql on a database that already contains project data because it drops and recreates the base tables. Apply the catalog migration and legacy-row cleanup instead:
+
+~~~powershell
+psql -U postgres -d lumiere_cinema -f database/02_tmdb_catalog.sql
+psql -U postgres -d lumiere_cinema -f database/04_remove_legacy_demo_movies.sql
+node .\scripts\import-tmdb.js
+~~~
+
+database/seed.sql no longer inserts hand-written demo movies. The TMDB importer is the catalog data source.
+
+### Admin dashboard
+
+Open http://localhost:3000/admin.html. The dashboard can import one movie by TMDB ID and edit existing movie records.
 
 ## API Routes
 
-| Method | Route | What it does | Status Codes |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/api/movies` | Returns all movie cards ordered by `id` | `200` (JSON array), `500` |
-| `POST` | `/api/movies` | Validates body and inserts a new movie card | `201` (created movie), `400` (`{ "error": ... }`), `500` |
-| `DELETE` | `/api/movies/:id` | Deletes a movie card by numeric `id` | `204` (deleted), `404` (`{ "error": ... }`), `500` |
-| `POST` | `/api/bookings` | Validates and saves a visitor booking submission | `201` (saved booking), `400` (`{ "error": ... }`), `500` |
-| `GET` | `/api/bookings` | Returns all visitor booking submissions (newest first) | `200` (JSON array), `500` |
+| Method | Route | What it does |
+| :--- | :--- | :--- |
+| GET | /api/movies?sort=... | Returns movie records from PostgreSQL; sorting uses a server-side SQL allowlist. |
+| POST | /api/movies | Adds a manually entered movie. |
+| PUT | /api/movies/:id | Updates an existing movie. |
+| DELETE | /api/movies/:id | Deletes a movie by its database ID. |
+| POST | /api/tmdb/import | Imports one movie by TMDB ID using the server-side importer. |
+| POST | /api/bookings | Validates and saves a booking. |
+| GET | /api/bookings | Returns saved bookings, newest first. |
 
 ## Database Tables
 
