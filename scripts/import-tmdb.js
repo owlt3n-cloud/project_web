@@ -9,9 +9,17 @@ const pages = Math.min(Math.max(Number(process.env.TMDB_IMPORT_PAGES || 5), 1), 
 const language = process.env.TMDB_LANGUAGE || "en-US";
 
 async function api(path) {
-  const response = await fetch("https://api.themoviedb.org/3" + path, {
-    headers: { Authorization: "Bearer " + token, Accept: "application/json" }
-  });
+  const url = new URL("https://api.themoviedb.org/3" + path);
+  const headers = { Accept: "application/json" };
+  const looksLikeReadToken = token.startsWith("eyJ") && token.split(".").length === 3;
+
+  if (looksLikeReadToken) {
+    headers.Authorization = "Bearer " + token;
+  } else {
+    url.searchParams.set("api_key", token);
+  }
+
+  const response = await fetch(url, { headers });
   if (!response.ok) throw new Error("TMDB request failed: HTTP " + response.status + " (" + path + ")");
   return response.json();
 }
@@ -135,3 +143,4 @@ main().catch((error) => {
   console.error("TMDB import failed:", error.message);
   process.exitCode = 1;
 }).finally(() => pool.end());
+
