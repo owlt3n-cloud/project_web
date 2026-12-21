@@ -1227,6 +1227,11 @@ body.dark .countdown-banner {
   cursor: pointer;
 }
 
+.faq-question:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
 .faq-icon {
   font-size: 1.15rem;
   color: var(--primary);
