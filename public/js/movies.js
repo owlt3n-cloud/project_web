@@ -16,6 +16,63 @@ async function initMoviesCatalog() {
   let category = "all";
   let query = "";
   let order = sort ? sort.value : "default";
+  const excludedDemoTitles = new Set([
+    "orbital echoes", "the last metro", "winter in almaty", "clockwork sparrow",
+    "desert signal", "silver velocity", "paper lanterns", "cloud harbor",
+    "shadow archive", "steppe symphony"
+  ]);
+
+  const trailerModal = document.createElement("div");
+  trailerModal.className = "modal-backdrop";
+  trailerModal.setAttribute("role", "dialog");
+  trailerModal.setAttribute("aria-modal", "true");
+  trailerModal.setAttribute("aria-labelledby", "movie-trailer-title");
+
+  const trailerDialog = document.createElement("div");
+  trailerDialog.className = "modal-dialog";
+  const closeTrailer = document.createElement("button");
+  closeTrailer.type = "button";
+  closeTrailer.className = "modal-close";
+  closeTrailer.setAttribute("aria-label", "Close trailer");
+  closeTrailer.textContent = "×";
+
+  const trailerTitle = document.createElement("h2");
+  trailerTitle.className = "modal-title";
+  trailerTitle.id = "movie-trailer-title";
+  const trailerFrame = document.createElement("iframe");
+  trailerFrame.title = "Movie trailer";
+  trailerFrame.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+  trailerFrame.allowFullscreen = true;
+  trailerFrame.referrerPolicy = "strict-origin-when-cross-origin";
+  trailerFrame.style.width = "100%";
+  trailerFrame.style.aspectRatio = "16 / 9";
+  trailerFrame.style.border = "0";
+  trailerDialog.append(closeTrailer, trailerTitle, trailerFrame);
+  trailerModal.appendChild(trailerDialog);
+  document.body.appendChild(trailerModal);
+
+  function closeTrailerModal() {
+    trailerModal.classList.remove("is-open");
+    document.body.classList.remove("modal-open");
+    trailerFrame.src = "about:blank";
+  }
+
+  function openTrailerModal(movie) {
+    trailerTitle.textContent = movie.name + " — Trailer";
+    trailerFrame.src = "https://www.youtube-nocookie.com/embed/" +
+      encodeURIComponent(movie.trailerKey) + "?autoplay=1&rel=0";
+    trailerModal.classList.add("is-open");
+    document.body.classList.add("modal-open");
+    closeTrailer.focus();
+  }
+
+  closeTrailer.addEventListener("click", closeTrailerModal);
+  trailerModal.addEventListener("click", (event) => {
+    if (event.target === trailerModal) closeTrailerModal();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && trailerModal.classList.contains("is-open")) closeTrailerModal();
+  });
 
   function showStatus(message, isError) {
     if (!statusBanner) return;
@@ -55,7 +112,7 @@ async function initMoviesCatalog() {
   }
 
   function getMovies() {
-    let movies = catalogMovies.slice();
+    let movies = catalogMovies.filter((movie) => !excludedDemoTitles.has(String(movie.name || "").trim().toLowerCase()));
     if (category === "watchlist") {
       const savedIds = getSavedMovieIds();
       movies = movies.filter((movie) => savedIds.includes(movie.id));
@@ -159,12 +216,12 @@ async function initMoviesCatalog() {
     actions.appendChild(watch);
 
     if (movie.trailerKey) {
-      const trailer = document.createElement("a");
+      const trailer = document.createElement("button");
+      trailer.type = "button";
       trailer.className = "btn btn-secondary btn-sm";
-      trailer.href = "https://www.youtube.com/watch?v=" + encodeURIComponent(movie.trailerKey);
-      trailer.target = "_blank";
-      trailer.rel = "noopener noreferrer";
       trailer.textContent = "Trailer";
+      trailer.setAttribute("aria-label", "Watch trailer for " + movie.name);
+      trailer.addEventListener("click", () => openTrailerModal(movie));
       actions.appendChild(trailer);
     }
 
@@ -214,4 +271,5 @@ async function initMoviesCatalog() {
 }
 
 initMoviesCatalog();
+
 
