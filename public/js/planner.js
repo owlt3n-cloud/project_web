@@ -4,7 +4,7 @@
 
 const TICKET_LIMITS = {
   min: 1,
-  max: 12
+  max: 10
 };
 
 // E7  Ticket & Snack Cost Calculator
@@ -96,6 +96,7 @@ function initTicketCalculator() {
   }
 
   calcForm.addEventListener("input", calculateTotal);
+  calcForm.addEventListener("submit", (event) => event.preventDefault());
   calculateTotal();
 }
 
