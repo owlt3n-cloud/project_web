@@ -72,7 +72,7 @@
         <div class="admin-layout">
           <!-- Block 2: Add Movie Card Form -->
           <div class="panel">
-            <h2>Add a Movie Card</h2>
+            <h2 id="movie-form-heading">Add a Movie Card</h2>
             <p class="panel-intro">
               Adds a new screening directly to PostgreSQL via <code>POST /api/movies</code>.
             </p>
@@ -151,8 +151,8 @@
                 </div>
 
                 <div class="field-group">
-                  <label for="movie-image">Poster Image Path</label>
-                  <input type="text" id="movie-image" class="input-field" list="poster-options" value="images/movie-orbital.jpg" placeholder="images/movie-orbital.jpg">
+                  <label for="movie-image">Poster URL or Image Path</label>
+                  <input type="text" id="movie-image" class="input-field" list="poster-options" value="images/movie-orbital.jpg" placeholder="https://image.tmdb.org/t/p/w500/... or images/movie-orbital.jpg">
                   <datalist id="poster-options">
                     <option value="images/movie-orbital.jpg"></option>
                     <option value="images/movie-metro.jpg"></option>
@@ -174,18 +174,32 @@
               </div>
 
               <button type="submit" id="add-movie-btn" class="btn btn-primary">Add Movie Card</button>
+              <button type="button" id="cancel-edit-btn" class="btn btn-secondary is-hidden">Cancel Edit</button>
 
               <div id="add-movie-error" class="form-error-banner" role="alert" aria-live="polite"></div>
               <div id="add-movie-success" class="form-success" role="status" aria-live="polite"></div>
             </form>
           </div>
 
-          <!-- Block 3: Manage Movie Cards (Delete) -->
+          <div class="panel">
+            <h2>Import a Movie from TMDB</h2>
+            <p class="panel-intro">Enter a TMDB movie ID. The server imports its metadata, genres, director, cast, poster URL, and available YouTube trailer.</p>
+            <form id="tmdb-import-form" class="booking-form">
+              <div class="field-group">
+                <label for="tmdb-movie-id">TMDB Movie ID</label>
+                <input type="number" id="tmdb-movie-id" class="input-field" min="1" required placeholder="e.g. 550">
+              </div>
+              <button type="submit" class="btn btn-primary">Import from TMDB</button>
+              <div id="tmdb-import-status" class="status-banner is-hidden" role="status" aria-live="polite"></div>
+            </form>
+          </div>
+
+          <!-- Block 3: Manage Movie Cards (Edit and Delete) -->
           <div class="panel">
             <div class="admin-panel-header">
               <div>
                 <h2>Manage Movie Cards</h2>
-                <p class="panel-intro">Delete any card from the live catalog via <code>DELETE /api/movies/:id</code>.</p>
+                <p class="panel-intro">Edit existing cards or delete them from the live catalog.</p>
               </div>
               <button type="button" id="refresh-movies-btn" class="btn btn-secondary btn-sm">Refresh Movies</button>
             </div>
@@ -213,3 +227,4 @@
   </footer>
 </body>
 </html>
+

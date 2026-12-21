@@ -62,7 +62,7 @@ async function importMovie(summary) {
 
     const label = (genres.map((item) => item.name).join(" / ") || "Drama").slice(0, 50);
     const name = movie.title || movie.original_title || "Untitled";
-    const price = 2200 + (movie.id % 5) * 200;
+    const price = 2000 + Math.floor(Math.random() * 21) * 100;
     const values = [
       name, releaseYear, category, label, director?.name || "Unknown",
       minutes + " min", minutes, "12+", mood, style, price,
@@ -123,6 +123,12 @@ async function importMovie(summary) {
 }
 
 async function main() {
+  const oneMovieId = Number(process.env.TMDB_MOVIE_ID);
+  if (Number.isSafeInteger(oneMovieId) && oneMovieId > 0) {
+    await importMovie({ id: oneMovieId });
+    return;
+  }
+
   let processed = 0;
   for (let page = 1; page <= pages; page += 1) {
     const result = await api("/discover/movie?include_adult=false&sort_by=popularity.desc&page=" +
@@ -143,4 +149,6 @@ main().catch((error) => {
   console.error("TMDB import failed:", error.message);
   process.exitCode = 1;
 }).finally(() => pool.end());
+
+
 

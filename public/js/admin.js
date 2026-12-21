@@ -108,40 +108,81 @@ async function loadBookingsList() {
   }
 }
 
-function createAdminMovieElement(movie, onDeleteMovie) {
+function createAdminMovieElement(movie, onEditMovie, onDeleteMovie) {
   const card = document.createElement("article");
   card.className = "admin-item";
-
+  const poster = document.createElement("img");
+  poster.src = movie.image || "images/movie-orbital.jpg";
+  poster.alt = movie.name + " poster";
+  poster.loading = "lazy";
+  poster.style.width = "72px";
+  poster.style.height = "108px";
+  poster.style.objectFit = "cover";
+  poster.addEventListener("error", () => { poster.src = "images/movie-orbital.jpg"; }, { once: true });
   const content = document.createElement("div");
   content.className = "admin-item-content";
-
   const title = document.createElement("h3");
   title.className = "admin-item-title";
-  title.textContent = `${movie.name} (${movie.year})`;
-
+  title.textContent = movie.name + " (" + movie.year + ")";
   const meta = document.createElement("p");
   meta.className = "admin-item-meta";
-  meta.textContent = `${movie.categoryLabel} · ${movie.director} · ${movie.duration} · ${formatPriceKzt(movie.price)}`;
-
+  meta.textContent = (movie.categoryLabel || movie.category) + " · " + movie.director +
+    " · " + movie.duration + " · " + formatPriceKzt(movie.price);
   const desc = document.createElement("p");
   desc.className = "admin-item-text";
   desc.textContent = movie.description;
-
-  content.appendChild(title);
-  content.appendChild(meta);
-  content.appendChild(desc);
-
+  content.append(title, meta, desc);
+  const actions = document.createElement("div");
+  actions.className = "admin-item-actions";
+  const editBtn = document.createElement("button");
+  editBtn.type = "button";
+  editBtn.className = "btn btn-secondary btn-sm";
+  editBtn.textContent = "Edit";
+  editBtn.addEventListener("click", () => onEditMovie(movie));
   const deleteBtn = document.createElement("button");
   deleteBtn.type = "button";
   deleteBtn.className = "btn btn-danger";
   deleteBtn.textContent = "Delete";
   deleteBtn.addEventListener("click", () => onDeleteMovie(movie.id, movie.name, deleteBtn));
-
-  card.appendChild(content);
-  card.appendChild(deleteBtn);
+  actions.append(editBtn, deleteBtn);
+  card.append(poster, content, actions);
   return card;
 }
+let editingMovieId = null;
 
+function beginMovieEdit(movie) {
+  const fields = {
+    "movie-name": movie.name, "movie-category": movie.category,
+    "movie-category-label": movie.categoryLabel, "movie-director": movie.director,
+    "movie-price": movie.price, "movie-year": movie.year,
+    "movie-duration-minutes": movie.durationMinutes, "movie-rating": movie.rating,
+    "movie-mood": movie.mood, "movie-style": movie.style,
+    "movie-image": movie.image, "movie-description": movie.description
+  };
+  Object.entries(fields).forEach(([id, value]) => {
+    const field = document.getElementById(id);
+    if (field) field.value = value == null ? "" : String(value);
+  });
+  editingMovieId = movie.id;
+  const heading = document.getElementById("movie-form-heading");
+  const submit = document.getElementById("add-movie-btn");
+  const cancel = document.getElementById("cancel-edit-btn");
+  if (heading) heading.textContent = "Edit Movie Card";
+  if (submit) submit.textContent = "Save Movie Changes";
+  if (cancel) cancel.classList.remove("is-hidden");
+  document.getElementById("add-movie-form").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function resetMovieEditMode(form) {
+  editingMovieId = null;
+  if (form) form.reset();
+  const heading = document.getElementById("movie-form-heading");
+  const submit = document.getElementById("add-movie-btn");
+  const cancel = document.getElementById("cancel-edit-btn");
+  if (heading) heading.textContent = "Add a Movie Card";
+  if (submit) submit.textContent = "Add Movie Card";
+  if (cancel) cancel.classList.add("is-hidden");
+}
 async function loadAdminMoviesList() {
   const statusEl = document.getElementById("admin-movies-status");
   const listEl = document.getElementById("admin-movies-list");
@@ -174,6 +215,8 @@ async function loadAdminMoviesList() {
     }
   }
 
+  function handleEditMovie(movie) { beginMovieEdit(movie); }
+
   try {
     const movies = await fetchMoviesFromApi();
     if (movies.length === 0) {
@@ -183,7 +226,7 @@ async function loadAdminMoviesList() {
 
     setBannerState(statusEl, "", "info");
     movies.forEach((movie) => {
-      listEl.appendChild(createAdminMovieElement(movie, handleDeleteMovie));
+      listEl.appendChild(createAdminMovieElement(movie, handleEditMovie, handleDeleteMovie));
     });
   } catch (error) {
     setBannerState(statusEl, error.message || "Could not load movie cards from the server.", "error");
@@ -277,8 +320,10 @@ function initAddMovieForm() {
     }
 
     try {
-      const response = await fetch("/api/movies", {
-        method: "POST",
+      const isEditing = editingMovieId !== null;
+      const endpoint = isEditing ? "/api/movies/" + encodeURIComponent(editingMovieId) : "/api/movies";
+      const response = await fetch(endpoint, {
+        method: isEditing ? "PUT" : "POST",
         headers: {
           "Content-Type": "application/json"
         },
@@ -292,20 +337,46 @@ function initAddMovieForm() {
       }
 
       const created = await response.json();
-      showFormSuccess(`Added "${created.name}" (${created.categoryLabel}) to the catalog.`);
-      form.reset();
+      showFormSuccess((isEditing ? "Updated " : "Added ") + "\"" + created.name + "\" (" + created.categoryLabel + ") in the catalog.");
+      resetMovieEditMode(form);
       await loadAdminMoviesList();
     } catch (_networkError) {
       showFormError("Could not reach the server. Please verify the backend is running.");
     } finally {
       if (submitBtn) {
         submitBtn.disabled = false;
-        submitBtn.textContent = "Add Movie Card";
+        submitBtn.textContent = editingMovieId === null ? "Add Movie Card" : "Save Movie Changes";
       }
     }
   });
 }
 
+function initTmdbImportForm() {
+  const form = document.getElementById("tmdb-import-form");
+  const idField = document.getElementById("tmdb-movie-id");
+  const status = document.getElementById("tmdb-import-status");
+  if (!form || !idField || !status) return;
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    status.textContent = "Importing movie from TMDB...";
+    status.classList.remove("status-banner--error", "is-hidden");
+    try {
+      const response = await fetch("/api/tmdb/import", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tmdbId: Number(idField.value) })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "TMDB import failed.");
+      status.textContent = data.message || "Movie imported from TMDB.";
+      idField.value = "";
+      await loadAdminMoviesList();
+    } catch (error) {
+      status.textContent = error.message || "TMDB import failed.";
+      status.classList.add("status-banner--error");
+    }
+  });
+}
 function initAdminPage() {
   const refreshBookingsBtn = document.getElementById("refresh-bookings-btn");
   const refreshMoviesBtn = document.getElementById("refresh-movies-btn");
@@ -317,9 +388,15 @@ function initAdminPage() {
     refreshMoviesBtn.addEventListener("click", loadAdminMoviesList);
   }
 
+  const cancelEditBtn = document.getElementById("cancel-edit-btn");
+  if (cancelEditBtn) cancelEditBtn.addEventListener("click", () => resetMovieEditMode(document.getElementById("add-movie-form")));
   initAddMovieForm();
+  initTmdbImportForm();
   loadBookingsList();
   loadAdminMoviesList();
 }
 
 initAdminPage();
+
+
+

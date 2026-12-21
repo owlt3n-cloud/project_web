@@ -2,6 +2,7 @@ require("dotenv").config();
 
 const path = require("path");
 const express = require("express");
+const { spawn } = require("child_process");
 const pool = require("./database/db");
 
 const app = express();
@@ -254,7 +255,7 @@ app.get("/api/movies", async (req, res) => {
       "CASE WHEN ma.character_name = '' THEN '' ELSE ' as ' || ma.character_name END, " +
       "', ' ORDER BY ma.cast_order, a.full_name) " +
       "FROM movie_actors AS ma INNER JOIN actors AS a ON a.id = ma.actor_id " +
-      "WHERE ma.movie_id = m.id), '') AS cast " +
+      "WHERE ma.movie_id = m.id), '') AS \"castNames\" " +
       "FROM movies AS m ORDER BY " + orderBy;
 
     const result = await pool.query(sql);
@@ -303,6 +304,32 @@ app.post("/api/movies", async (req, res) => {
   }
 });
 
+// Update one movie card (admin page)
+app.put("/api/movies/:id", async (req, res) => {
+  if (!/^\d+$/.test(req.params.id)) {
+    return res.status(404).json({ error: "Movie not found." });
+  }
+  const movieId = Number(req.params.id);
+  const { error: validationError, value } = validateMovieInput(req.body);
+  if (validationError) return res.status(400).json({ error: validationError });
+
+  try {
+    const sql =
+      "UPDATE movies SET name=$1, year=$2, category=$3, category_label=$4, director=$5, " +
+      "duration=$6, duration_minutes=$7, rating=$8, mood=$9, style=$10, price=$11, image=$12, " +
+      "description=$13 WHERE id=$14 RETURNING " + MOVIE_COLUMNS;
+    const result = await pool.query(sql, [
+      value.name, value.year, value.category, value.categoryLabel, value.director,
+      value.duration, value.durationMinutes, value.rating, value.mood, value.style,
+      value.price, value.image, value.description, movieId
+    ]);
+    if (!result.rowCount) return res.status(404).json({ error: "Movie not found." });
+    return res.status(200).json(result.rows[0]);
+  } catch (error) {
+    console.error("Error updating movie:", error);
+    return res.status(500).json({ error: "Failed to update movie." });
+  }
+});
 // 3. DELETE /api/movies/:id — deletes a movie card (admin page)
 app.delete("/api/movies/:id", async (req, res) => {
   const rawId = req.params.id;
@@ -372,6 +399,33 @@ app.get("/api/bookings", async (_req, res) => {
   }
 });
 
+// Import one movie by its TMDB movie ID (admin page)
+app.post("/api/tmdb/import", (req, res) => {
+  const tmdbId = Number(req.body && req.body.tmdbId);
+  if (!Number.isSafeInteger(tmdbId) || tmdbId <= 0) {
+    return res.status(400).json({ error: "Enter a valid TMDB movie ID." });
+  }
+  if (!process.env.TMDB_ACCESS_TOKEN) {
+    return res.status(503).json({ error: "TMDB_ACCESS_TOKEN is missing from the server environment." });
+  }
+
+  const child = spawn(process.execPath, [path.join(__dirname, "scripts", "import-tmdb.js")], {
+    env: { ...process.env, TMDB_MOVIE_ID: String(tmdbId) },
+    stdio: ["ignore", "pipe", "pipe"]
+  });
+  let output = "";
+  child.stdout.on("data", (chunk) => { output += chunk.toString(); });
+  child.stderr.on("data", (chunk) => { output += chunk.toString(); });
+  child.on("error", (error) => {
+    console.error("TMDB importer process failed:", error);
+    if (!res.headersSent) res.status(500).json({ error: "Could not start the TMDB importer." });
+  });
+  child.on("close", (code) => {
+    if (res.headersSent) return;
+    if (code !== 0) return res.status(502).json({ error: "TMDB import failed. Check the server log and TMDB credentials." });
+    return res.status(201).json({ message: "Movie imported from TMDB.", details: output.trim() });
+  });
+});
 app.use("/api", (_req, res) => {
   return res.status(404).json({ error: "API route not found." });
 });
@@ -387,4 +441,7 @@ module.exports = {
   validateMovieInput,
   validateBookingInput
 };
+
+
+
 
