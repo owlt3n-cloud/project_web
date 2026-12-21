@@ -229,17 +229,41 @@ function validateBookingInput(body) {
   };
 }
 
-// 1. GET /api/movies — returns all movie cards
-app.get("/api/movies", async (_req, res) => {
+// 1. GET /api/movies — returns movie cards and TMDB metadata
+app.get("/api/movies", async (req, res) => {
+  const sortOptions = {
+    default: "m.id ASC",
+    "price-asc": "m.price ASC, m.name ASC",
+    "price-desc": "m.price DESC, m.name ASC",
+    "name-asc": "m.name ASC, m.id ASC",
+    "name-desc": "m.name DESC, m.id ASC"
+  };
+  const orderBy = sortOptions[req.query.sort] || sortOptions.default;
+
   try {
-    const result = await pool.query(`SELECT ${MOVIE_COLUMNS} FROM movies ORDER BY id ASC`);
+    const sql =
+      "SELECT " + MOVIE_COLUMNS + ", " +
+      "m.tmdb_movie_id AS \"tmdbMovieId\", " +
+      "m.tmdb_rating AS \"tmdbRating\", " +
+      "m.tmdb_vote_count AS \"tmdbVoteCount\", " +
+      "m.trailer_key AS \"trailerKey\", " +
+      "COALESCE((SELECT STRING_AGG(g.name, ', ' ORDER BY g.name) " +
+      "FROM movie_genres AS mg INNER JOIN genres AS g ON g.id = mg.genre_id " +
+      "WHERE mg.movie_id = m.id), m.category_label) AS \"genreNames\", " +
+      "COALESCE((SELECT STRING_AGG(a.full_name || " +
+      "CASE WHEN ma.character_name = '' THEN '' ELSE ' as ' || ma.character_name END, " +
+      "', ' ORDER BY ma.cast_order, a.full_name) " +
+      "FROM movie_actors AS ma INNER JOIN actors AS a ON a.id = ma.actor_id " +
+      "WHERE ma.movie_id = m.id), '') AS cast " +
+      "FROM movies AS m ORDER BY " + orderBy;
+
+    const result = await pool.query(sql);
     return res.status(200).json(result.rows);
   } catch (error) {
     console.error("Error fetching movies:", error);
     return res.status(500).json({ error: "Failed to load movies from the database." });
   }
 });
-
 // 2. POST /api/movies — adds a movie card (admin page)
 app.post("/api/movies", async (req, res) => {
   const { error: validationError, value } = validateMovieInput(req.body);
@@ -363,3 +387,4 @@ module.exports = {
   validateMovieInput,
   validateBookingInput
 };
+
