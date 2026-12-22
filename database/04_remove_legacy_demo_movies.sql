@@ -1,5 +1,4 @@
--- Remove only the old hand-written demo rows.
--- TMDB-imported rows have tmdb_movie_id set and are preserved.
+
 BEGIN;
 
 DELETE FROM movies

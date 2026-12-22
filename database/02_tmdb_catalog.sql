@@ -1,5 +1,4 @@
--- Add TMDB catalog metadata and normalized relationships to the existing project.
--- Safe for an existing database: this migration does not drop movies, bookings, or prices.
+
 
 CREATE TABLE IF NOT EXISTS genres (
   id SERIAL PRIMARY KEY,
