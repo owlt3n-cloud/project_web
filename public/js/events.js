@@ -1,57 +1,3 @@
-const EVENTS_DETAILS = [
-  {
-    title: "Midnight Sci-Fi Marathon",
-    date: "Every Friday · 22:00",
-    hall: "Hall 1 Grand IMAX",
-    price: "4,900 KZT",
-    description: "Experience two sci-fi spectacles back to back in 4K Laser projection with a 20-minute espresso intermission.",
-    highlights: [
-      "22:00 — Orbital Echoes (138 min) in Dolby Atmos",
-      "00:20 — Complimentary double espresso & croissant break",
-      "00:40 — Desert Signal (129 min) with original English audio",
-      "Collectible holographic marathon ticket stub at entry"
-    ]
-  },
-  {
-    title: "Director Q&A: Winter in Almaty",
-    date: "Saturday · 18:30",
-    hall: "Hall 3 Art-House",
-    price: "3,200 KZT",
-    description: "An intimate evening screening followed by a live onstage conversation with director Madina Serikova and composer Timur Ali.",
-    highlights: [
-      "18:30 — Screening of Winter in Almaty (104 min)",
-      "20:15 — 40-minute live audience Q&A session",
-      "Acoustic violin performance of the main film theme",
-      "Signed poster giveaway for five randomly selected seats"
-    ]
-  },
-  {
-    title: "Rooftop Classic Cinema Night",
-    date: "Sunday · 20:30",
-    hall: "Sky Terrace Open-Air",
-    price: "3,500 KZT",
-    description: "Watch restored cinema classics under the night sky with panoramic views over Almaty and wireless hi-fi headphones.",
-    highlights: [
-      "20:00 — Terrace doors open with herbal tea bar",
-      "20:30 — Sunset jazz warm-up before feature projection",
-      "Warm wool blankets and dual-channel wireless headphones",
-      "Backup indoor Hall 2 seat guarantee in case of rain"
-    ]
-  },
-  {
-    title: "Family Animation Morning",
-    date: "Saturday · 11:00",
-    hall: "Hall 4 Family",
-    price: "1,900 KZT",
-    description: "A welcoming weekend screening designed for families with softer lighting, gentle audio levels, and creative crafts.",
-    highlights: [
-      "10:30 — Free origami bird workshop in the lobby",
-      "11:00 — Clockwork Sparrow (96 min) screening",
-      "Soft ambient aisle lighting throughout the film",
-      "Kids popcorn box included with every child ticket"
-    ]
-  }
-];
 
 function initCountdownTimer() {
   const daysEl = document.getElementById("cd-days");
@@ -60,9 +6,7 @@ function initCountdownTimer() {
   const secondsEl = document.getElementById("cd-seconds");
   const statusEl = document.getElementById("countdown-status");
 
-  if (!daysEl || !hoursEl || !minutesEl || !secondsEl) {
-    return;
-  }
+  if (!daysEl || !hoursEl || !minutesEl || !secondsEl) return;
 
   const targetDate = new Date("2027-05-15T19:00:00+05:00");
   let timerId = null;
@@ -72,65 +16,61 @@ function initCountdownTimer() {
   }
 
   function updateCountdown() {
-    const now = new Date();
-    const diffMs = targetDate.getTime() - now.getTime();
+    const diffMs = targetDate.getTime() - new Date().getTime();
 
     if (diffMs <= 0) {
       daysEl.textContent = "00";
       hoursEl.textContent = "00";
       minutesEl.textContent = "00";
       secondsEl.textContent = "00";
+
       if (statusEl) {
-        statusEl.textContent = "Premiere Night is live right now in Hall 1!";
+        statusEl.textContent =
+          "Premiere Night is live right now in Hall 1!";
       }
-      if (timerId !== null) {
-        clearInterval(timerId);
-      }
+
+      if (timerId !== null) clearInterval(timerId);
       return;
     }
 
     const totalSeconds = Math.floor(diffMs / 1000);
-    const days = Math.floor(totalSeconds / 86400);
-    const hours = Math.floor((totalSeconds % 86400) / 3600);
-    const minutes = Math.floor((totalSeconds % 3600) / 60);
-    const seconds = totalSeconds % 60;
 
-    daysEl.textContent = padTwo(days);
-    hoursEl.textContent = padTwo(hours);
-    minutesEl.textContent = padTwo(minutes);
-    secondsEl.textContent = padTwo(seconds);
+    daysEl.textContent = padTwo(Math.floor(totalSeconds / 86400));
+    hoursEl.textContent = padTwo(
+      Math.floor((totalSeconds % 86400) / 3600)
+    );
+    minutesEl.textContent = padTwo(
+      Math.floor((totalSeconds % 3600) / 60)
+    );
+    secondsEl.textContent = padTwo(totalSeconds % 60);
   }
 
   updateCountdown();
   timerId = setInterval(updateCountdown, 1000);
 }
 
-function initEventModal() {
+function initEventModal(events) {
   const modal = document.getElementById("event-modal");
   const closeBtn = document.getElementById("modal-close-btn");
   const titleEl = document.getElementById("modal-title");
   const metaEl = document.getElementById("modal-meta");
   const descEl = document.getElementById("modal-description");
   const listEl = document.getElementById("modal-highlights");
-  const triggerButtons = document.querySelectorAll(".open-modal-btn");
+  const grid = document.getElementById("events-grid");
 
-  if (!modal || !closeBtn || !titleEl || !metaEl || !descEl || !listEl) {
-    return;
-  }
+  if (!modal || !closeBtn || !titleEl ||
+      !metaEl || !descEl || !listEl || !grid) return;
 
-  modal.setAttribute("role", "dialog");
-  modal.setAttribute("aria-modal", "true");
-  modal.setAttribute("aria-labelledby", "modal-title");
   modal.setAttribute("aria-describedby", "modal-description");
 
   let lastTriggerButton = null;
 
   function openModal(eventId, triggerButton) {
-    const details = EVENTS_DETAILS[eventId];
+    const details = events.find(
+      (item) => item.id === eventId
+    );
 
-    if (!details) {
-      return;
-    }
+    if (!details) return;
 
     lastTriggerButton = triggerButton;
 
@@ -138,14 +78,21 @@ function initEventModal() {
     descEl.textContent = details.description;
 
     metaEl.replaceChildren();
-    [details.date, details.hall, details.price].forEach((text) => {
-      const span = document.createElement("span");
-      span.textContent = text;
-      metaEl.appendChild(span);
-    });
+
+    [details.dateLabel, details.hall, details.price]
+      .forEach((value) => {
+        const span = document.createElement("span");
+        span.textContent = value;
+        metaEl.appendChild(span);
+      });
 
     listEl.replaceChildren();
-    details.highlights.forEach((itemText) => {
+
+    const highlights = Array.isArray(details.highlights)
+      ? details.highlights
+      : [];
+
+    highlights.forEach((itemText) => {
       const li = document.createElement("li");
       li.textContent = itemText;
       listEl.appendChild(li);
@@ -154,6 +101,7 @@ function initEventModal() {
     modal.classList.add("is-open");
     modal.setAttribute("aria-hidden", "false");
     document.body.classList.add("modal-open");
+
     closeBtn.focus();
   }
 
@@ -167,53 +115,142 @@ function initEventModal() {
     }
   }
 
-  triggerButtons.forEach((button) => {
-    button.addEventListener("click", () => {
-      const eventIndex = Number(button.dataset.eventId);
-      openModal(eventIndex, button);
-    });
+  grid.addEventListener("click", (event) => {
+    const button = event.target.closest(".open-modal-btn");
+
+    if (!button || !grid.contains(button)) return;
+
+    openModal(Number(button.dataset.eventId), button);
   });
 
   closeBtn.addEventListener("click", closeModal);
 
   modal.addEventListener("click", (event) => {
-    if (event.target === modal) {
-      closeModal();
-    }
+    if (event.target === modal) closeModal();
   });
 
   document.addEventListener("keydown", (event) => {
-  if (!modal.classList.contains("is-open")) {
-    return;
-  }
+    if (!modal.classList.contains("is-open")) return;
 
-  if (event.key === "Escape") {
-    closeModal();
-    return;
-  }
-
-  if (event.key === "Tab") {
-    const focusableElements = modal.querySelectorAll(
-      'button:not([disabled]), a[href], input:not([disabled]), [tabindex]:not([tabindex="-1"])'
-    );
-
-    if (focusableElements.length === 0) {
+    if (event.key === "Escape") {
+      closeModal();
       return;
     }
 
-    const firstElement = focusableElements[0];
-    const lastElement = focusableElements[focusableElements.length - 1];
+    if (event.key === "Tab") {
+      const focusableElements = modal.querySelectorAll(
+        'button:not([disabled]), a[href], input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      );
 
-    if (event.shiftKey && document.activeElement === firstElement) {
-      event.preventDefault();
-      lastElement.focus();
-    } else if (!event.shiftKey && document.activeElement === lastElement) {
-      event.preventDefault();
-      firstElement.focus();
+      if (focusableElements.length === 0) return;
+
+      const firstElement = focusableElements[0];
+      const lastElement =
+        focusableElements[focusableElements.length - 1];
+
+      if (
+        event.shiftKey &&
+        document.activeElement === firstElement
+      ) {
+        event.preventDefault();
+        lastElement.focus();
+      } else if (
+        !event.shiftKey &&
+        document.activeElement === lastElement
+      ) {
+        event.preventDefault();
+        firstElement.focus();
+      }
+    }
+  });
+}
+
+function renderEvents(events) {
+  const grid = document.getElementById("events-grid");
+  const status = document.getElementById("events-status");
+
+  if (!grid || !status) return;
+
+  grid.replaceChildren();
+
+  if (events.length === 0) {
+    status.textContent = "There are no upcoming events.";
+    return;
+  }
+
+  events.forEach((event) => {
+    const card = document.createElement("article");
+    card.className = "event-card";
+
+    const image = document.createElement("img");
+    image.src = event.image;
+    image.alt = event.title + " event preview";
+    image.loading = "lazy";
+
+    const body = document.createElement("div");
+    body.className = "event-card-body";
+
+    const date = document.createElement("span");
+    date.className = "event-date";
+    date.textContent =
+      event.dateLabel + " · " + event.hall;
+
+    const title = document.createElement("h3");
+    title.textContent = event.title;
+
+    const description = document.createElement("p");
+    description.textContent = event.cardDescription;
+
+    const actions = document.createElement("div");
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "btn btn-primary open-modal-btn";
+    button.dataset.eventId = String(event.id);
+    button.textContent = "View Details";
+
+    actions.appendChild(button);
+    body.append(date, title, description, actions);
+    card.append(image, body);
+
+    grid.appendChild(card);
+  });
+
+  status.textContent =
+    "Showing " + events.length +
+    (events.length === 1 ? " event" : " events");
+}
+
+async function loadEvents() {
+  const status = document.getElementById("events-status");
+
+  try {
+    const response = await fetch("/api/events");
+
+    if (!response.ok) {
+      throw new Error(
+        "Could not load events (HTTP " + response.status + ")."
+      );
+    }
+
+    const events = await response.json();
+
+    if (!Array.isArray(events)) {
+      throw new Error("Unexpected event list format.");
+    }
+
+    renderEvents(events);
+    initEventModal(events);
+
+  } catch (error) {
+    if (status) {
+      status.textContent =
+        error.message || "Could not load events from PostgreSQL.";
+
+      status.classList.add("status-banner--error");
     }
   }
-});
 }
 
 initCountdownTimer();
-initEventModal();
+loadEvents();
