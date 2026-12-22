@@ -237,7 +237,15 @@ app.get("/api/movies", async (req, res) => {
     "price-asc": "m.price ASC, m.name ASC",
     "price-desc": "m.price DESC, m.name ASC",
     "name-asc": "m.name ASC, m.id ASC",
-    "name-desc": "m.name DESC, m.id ASC"
+    "name-desc": "m.name DESC, m.id ASC",
+    "rating-asc": "m.tmdb_rating ASC NULLS LAST, m.name ASC",
+    "rating-desc": "m.tmdb_rating DESC NULLS LAST, m.name ASC",
+    "votes-asc": "m.tmdb_vote_count ASC, m.name ASC",
+    "votes-desc": "m.tmdb_vote_count DESC, m.name ASC",
+    "duration-asc": "m.duration_minutes ASC, m.name ASC",
+    "duration-desc": "m.duration_minutes DESC, m.name ASC",
+    "year-asc": "m.year ASC, m.name ASC",
+    "year-desc": "m.year DESC, m.name ASC"
   };
   const orderBy = sortOptions[req.query.sort] || sortOptions.default;
 

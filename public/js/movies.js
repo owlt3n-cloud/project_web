@@ -85,6 +85,23 @@ async function initMoviesCatalog() {
     statusBanner.classList.remove("status-banner--error");
   }
 
+  function reconcileSavedMovies(movies) {
+    const catalogIds = new Map(movies.map((movie) => [String(movie.id), movie.id]));
+    const seen = new Set();
+    const savedIds = [];
+
+    getSavedMovieIds().forEach((storedId) => {
+      const key = String(storedId);
+      if (catalogIds.has(key) && !seen.has(key)) {
+        seen.add(key);
+        savedIds.push(catalogIds.get(key));
+      }
+    });
+
+    localStorage.setItem(STORAGE_KEYS.savedMovies, JSON.stringify(savedIds));
+    updateSavedBadge();
+  }
+
   async function loadCatalog() {
     hasLoaded = false;
     hasLoadError = false;
@@ -97,6 +114,7 @@ async function initMoviesCatalog() {
       const movies = await response.json();
       if (!Array.isArray(movies)) throw new Error("Unexpected movie list format from server.");
       catalogMovies = movies;
+      reconcileSavedMovies(movies);
       hasLoaded = true;
       hideStatus();
       render();
@@ -184,13 +202,6 @@ async function initMoviesCatalog() {
       score.textContent = "TMDB rating: " + Number(movie.tmdbRating).toFixed(1) +
         (movie.tmdbVoteCount ? " · " + Number(movie.tmdbVoteCount).toLocaleString() + " votes" : "");
       body.appendChild(score);
-    }
-
-    if (movie.castNames) {
-      const cast = document.createElement("p");
-      cast.className = "movie-description";
-      cast.textContent = "Cast: " + movie.castNames;
-      body.appendChild(cast);
     }
 
     const footer = document.createElement("div");
