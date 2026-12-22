@@ -273,6 +273,34 @@ app.get("/api/movies", async (req, res) => {
     return res.status(500).json({ error: "Failed to load movies from the database." });
   }
 });
+
+app.get("/api/events", async (req, res) => {
+  try {
+    const result = await pool.query(`
+      SELECT
+        id,
+        title,
+        date_label AS "dateLabel",
+        hall,
+        price,
+        card_description AS "cardDescription",
+        description,
+        image,
+        highlights
+      FROM events
+      ORDER BY id ASC
+    `);
+
+    res.status(200).json(result.rows);
+  } catch (error) {
+    console.error("Error fetching events:", error);
+
+    res.status(500).json({
+      error: "Failed to load events"
+    });
+  }
+});
+
 // 2. POST /api/movies — adds a movie card (admin page)
 app.post("/api/movies", async (req, res) => {
   const { error: validationError, value } = validateMovieInput(req.body);
