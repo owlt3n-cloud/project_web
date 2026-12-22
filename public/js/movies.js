@@ -5,7 +5,7 @@ async function initMoviesCatalog() {
   const statusBanner = document.getElementById("catalog-status");
   const search = document.getElementById("movie-search");
   const sort = document.getElementById("movie-sort");
-  const filters = document.querySelectorAll("#genre-filters .filter-btn");
+  const filterContainer = document.getElementById("genre-filters");
   const reset = document.getElementById("reset-filters-btn");
 
   if (!grid || !emptyState || !summary) return;
@@ -13,7 +13,7 @@ async function initMoviesCatalog() {
   let catalogMovies = [];
   let hasLoaded = false;
   let hasLoadError = false;
-  let category = "all";
+  let category = new URLSearchParams(window.location.search).get("filter") === "watchlist" ? "watchlist" : "all";
   let query = "";
   let order = sort ? sort.value : "default";
   const trailerModal = document.createElement("div");
@@ -54,6 +54,7 @@ async function initMoviesCatalog() {
     trailerFrame.src = "about:blank";
   }
 
+  // Trailer
   function openTrailerModal(movie) {
     trailerTitle.textContent = movie.name + " — Trailer";
     trailerFrame.src = "https://www.youtube-nocookie.com/embed/" +
@@ -85,6 +86,44 @@ async function initMoviesCatalog() {
     statusBanner.classList.remove("status-banner--error");
   }
 
+  function getMovieGenres(movie) {
+    if (Array.isArray(movie.genres)) {
+      return movie.genres.map((genre) => String(genre).trim()).filter(Boolean);
+    }
+    const source = movie.genreNames || movie.categoryLabel || movie.category || "";
+    return String(source).split(/[\\/,]/).map((genre) => genre.trim()).filter(Boolean);
+  }
+
+  // Find genre
+  function renderGenreFilters(movies) {
+    if (!filterContainer) return;
+    const watchlistButton = filterContainer.querySelector('[data-category="watchlist"]');
+    const genreNames = [...new Set(movies.flatMap(getMovieGenres))].sort((a, b) => a.localeCompare(b));
+
+    filterContainer.querySelectorAll("[data-genre]").forEach((button) => button.remove());
+    genreNames.forEach((genreName) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "filter-btn";
+      button.dataset.genre = genreName;
+      button.textContent = genreName;
+      filterContainer.insertBefore(button, watchlistButton);
+    });
+    updateActiveFilter();
+  }
+
+  function updateActiveFilter() {
+    if (!filterContainer) return;
+    filterContainer.querySelectorAll(".filter-btn").forEach((button) => {
+      const isActive = category === "watchlist"
+        ? button.dataset.category === "watchlist"
+        : category === "all"
+          ? button.dataset.category === "all"
+          : button.dataset.genre === category;
+      button.classList.toggle("active", isActive);
+    });
+  }
+
   function reconcileSavedMovies(movies) {
     const catalogIds = new Map(movies.map((movie) => [String(movie.id), movie.id]));
     const seen = new Set();
@@ -114,6 +153,7 @@ async function initMoviesCatalog() {
       const movies = await response.json();
       if (!Array.isArray(movies)) throw new Error("Unexpected movie list format from server.");
       catalogMovies = movies;
+      renderGenreFilters(movies);
       reconcileSavedMovies(movies);
       hasLoaded = true;
       hideStatus();
@@ -128,13 +168,16 @@ async function initMoviesCatalog() {
 
   function getMovies() {
     let movies = catalogMovies.slice();
+
+    // Find genre apply
     if (category === "watchlist") {
       const savedIds = getSavedMovieIds();
       movies = movies.filter((movie) => savedIds.includes(movie.id));
     } else if (category !== "all") {
-      movies = movies.filter((movie) => movie.category === category);
+      movies = movies.filter((movie) => getMovieGenres(movie).includes(category));
     }
 
+    // Search
     const searchText = query.trim().toLowerCase();
     if (searchText) {
       movies = movies.filter((movie) => {
@@ -146,6 +189,7 @@ async function initMoviesCatalog() {
     return movies;
   }
 
+  // Add to watchlist
   function toggleWatchlist(movie) {
     const savedIds = getSavedMovieIds();
     const updated = savedIds.includes(movie.id)
@@ -170,39 +214,55 @@ async function initMoviesCatalog() {
       if (!image.src.endsWith("/images/movie-orbital.jpg")) image.src = "images/movie-orbital.jpg";
     }, { once: true });
 
-    const genre = document.createElement("span");
-    genre.className = "movie-genre-pill";
-    genre.textContent = movie.genreNames || movie.categoryLabel || movie.category;
-    const age = document.createElement("span");
-    age.className = "movie-rating-pill";
-    age.textContent = movie.rating || "12+";
+    const title = document.createElement("h2");
+    title.className = "movie-title movie-title-overlay";
+    title.textContent = movie.name;
     const hoverDescription = document.createElement("p");
     hoverDescription.className = "movie-card-hover-description";
     hoverDescription.textContent = movie.description || "";
-    media.append(image, genre, age, hoverDescription);
+    media.append(image, title, hoverDescription);
+
+    if (movie.trailerKey) {
+      const trailer = document.createElement("button");
+      trailer.type = "button";
+      trailer.className = "btn btn-secondary btn-sm movie-trailer-button";
+      trailer.textContent = "Trailer";
+      trailer.setAttribute("aria-label", "Watch trailer for " + movie.name);
+      trailer.addEventListener("click", () => openTrailerModal(movie));
+      media.appendChild(trailer);
+    }
 
     const body = document.createElement("div");
     body.className = "movie-card-body";
+
+    const tags = document.createElement("div");
+    tags.className = "movie-card-tags";
+    const genre = document.createElement("span");
+    genre.className = "movie-genre-pill";
+    genre.textContent = getMovieGenres(movie).join(", ") || movie.category || "Genre unavailable";
+    const score = document.createElement("span");
+    score.className = "movie-rating-pill";
+    score.textContent = Number.isFinite(Number(movie.tmdbRating)) && Number(movie.tmdbRating) > 0
+      ? "★ " + Number(movie.tmdbRating).toFixed(1)
+      : "No rating";
+    score.title = movie.tmdbVoteCount
+      ? Number(movie.tmdbVoteCount).toLocaleString() + " TMDB votes"
+      : "TMDB rating unavailable";
+    tags.append(genre, score);
+
     const meta = document.createElement("div");
     meta.className = "movie-meta";
     const director = document.createElement("span");
     director.textContent = movie.director || "Director unavailable";
+    const year = document.createElement("span");
+    year.textContent = movie.year ? String(movie.year) : "Year unavailable";
     const duration = document.createElement("span");
-    duration.textContent = [movie.year, movie.duration].filter(Boolean).join(" · ");
-    meta.append(director, duration);
+    duration.textContent = movie.duration || "Runtime unavailable";
+    const ageRating = document.createElement("span");
+    ageRating.textContent = "Age " + (movie.rating || "12+");
+    meta.append(director, year, duration, ageRating);
 
-    const title = document.createElement("h2");
-    title.className = "movie-title";
-    title.textContent = movie.name;
-    body.append(meta, title);
-
-    if (Number.isFinite(Number(movie.tmdbRating)) && Number(movie.tmdbRating) > 0) {
-      const score = document.createElement("p");
-      score.className = "admin-item-meta";
-      score.textContent = "TMDB rating: " + Number(movie.tmdbRating).toFixed(1) +
-        (movie.tmdbVoteCount ? " · " + Number(movie.tmdbVoteCount).toLocaleString() + " votes" : "");
-      body.appendChild(score);
-    }
+    body.append(tags, meta);
 
     const footer = document.createElement("div");
     footer.className = "movie-card-footer";
@@ -210,8 +270,6 @@ async function initMoviesCatalog() {
     price.className = "movie-price";
     price.textContent = formatPriceKzt(movie.price);
 
-    const actions = document.createElement("div");
-    actions.className = "movie-card-actions";
     const watch = document.createElement("button");
     watch.type = "button";
     watch.className = "fav-btn";
@@ -220,19 +278,8 @@ async function initMoviesCatalog() {
     watch.textContent = isSaved ? "✓ In Watchlist" : "+ Watchlist";
     watch.setAttribute("aria-pressed", String(isSaved));
     watch.addEventListener("click", () => toggleWatchlist(movie));
-    actions.appendChild(watch);
 
-    if (movie.trailerKey) {
-      const trailer = document.createElement("button");
-      trailer.type = "button";
-      trailer.className = "btn btn-secondary btn-sm";
-      trailer.textContent = "Trailer";
-      trailer.setAttribute("aria-label", "Watch trailer for " + movie.name);
-      trailer.addEventListener("click", () => openTrailerModal(movie));
-      actions.appendChild(trailer);
-    }
-
-    footer.append(price, actions);
+    footer.append(price, watch);
     body.appendChild(footer);
     card.append(media, body);
     return card;
@@ -250,6 +297,7 @@ async function initMoviesCatalog() {
 
     const movies = getMovies();
     const savedIds = getSavedMovieIds();
+    updateActiveFilter();
     grid.replaceChildren();
     summary.textContent = "Showing " + movies.length + (movies.length === 1 ? " movie" : " movies");
     grid.classList.toggle("is-hidden", movies.length === 0);
@@ -257,20 +305,29 @@ async function initMoviesCatalog() {
     movies.forEach((movie) => grid.appendChild(createCard(movie, savedIds)));
   }
 
+  // Search render
   if (search) search.addEventListener("input", () => { query = search.value; render(); });
+
+  // Sorting req
   if (sort) sort.addEventListener("change", () => { order = sort.value; loadCatalog(); });
-  filters.forEach((button) => button.addEventListener("click", () => {
-    category = button.dataset.category || "all";
-    filters.forEach((item) => item.classList.toggle("active", item === button));
+
+
+  
+  if (filterContainer) filterContainer.addEventListener("click", (event) => {
+    const button = event.target.closest(".filter-btn");
+    if (!button || !filterContainer.contains(button)) return;
+    category = button.dataset.category === "watchlist"
+      ? "watchlist"
+      : button.dataset.genre || "all";
     render();
-  }));
+  });
   if (reset) reset.addEventListener("click", () => {
     category = "all";
     query = "";
     order = "default";
     if (search) search.value = "";
     if (sort) sort.value = "default";
-    filters.forEach((button) => button.classList.toggle("active", button.dataset.category === "all"));
+    updateActiveFilter();
     loadCatalog();
   });
 

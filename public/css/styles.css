@@ -793,6 +793,16 @@ body.dark .filter-btn.active {
   background-color: var(--surface-muted);
 }
 
+.movie-card-media::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  height: 34%;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.72), transparent);
+  pointer-events: none;
+}
+
 .movie-card-media::after {
   content: "";
   position: absolute;
@@ -815,9 +825,9 @@ body.dark .filter-btn.active {
   position: absolute;
   z-index: 2;
   right: 18px;
-  bottom: 18px;
+  bottom: 60px;
   left: 18px;
-  max-height: 58%;
+  max-height: 54%;
   margin: 0;
   overflow: hidden;
   color: #fff;
@@ -853,11 +863,38 @@ body.dark .filter-btn.active {
   z-index: 3;
 }
 
-.movie-genre-pill {
+.movie-title-overlay {
   position: absolute;
-  top: 12px;
-  left: 12px;
-  padding: 4px 10px;
+  z-index: 3;
+  top: 16px;
+  right: 16px;
+  left: 16px;
+  margin: 0;
+  color: #fff;
+  font-size: 1.2rem;
+  line-height: 1.25;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+}
+
+.movie-trailer-button {
+  position: absolute;
+  z-index: 4;
+  right: 12px;
+  bottom: 12px;
+}
+
+.movie-card-tags {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.movie-genre-pill {
+  display: inline-flex;
+  align-items: center;
+  max-width: calc(100% - 58px);
+  padding: 5px 10px;
   border-radius: 999px;
   background-color: rgba(13, 14, 20, 0.8);
   color: #ffffff;
@@ -866,10 +903,8 @@ body.dark .filter-btn.active {
 }
 
 .movie-rating-pill {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  padding: 4px 10px;
+  flex: 0 0 auto;
+  padding: 5px 10px;
   border-radius: 999px;
   background-color: rgba(230, 167, 62, 0.95);
   color: #111218;
@@ -878,7 +913,7 @@ body.dark .filter-btn.active {
 }
 
 .movie-card-body {
-  padding: 20px;
+  padding: 18px 20px 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -915,9 +950,10 @@ body.dark .filter-btn.active {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding-top: 14px;
-  margin-top: 6px;
+  padding: 14px 20px;
+  margin: 6px -20px 0;
   border-top: 1px solid var(--border);
+  background-color: var(--surface);
 }
 
 .movie-price {

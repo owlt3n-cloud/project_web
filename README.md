@@ -101,7 +101,7 @@ The Movies page sends the selected sort key to GET /api/movies?sort=.... Express
 | Release year: oldest to newest | year-asc | m.year ASC, m.name ASC |
 | Release year: newest to oldest | year-desc | m.year DESC, m.name ASC |
 
-The text search and genre buttons filter the already-loaded JSON in public/js/movies.js. The watchlist is stored in browser localStorage under the savedMovies key. Trailer keys are supplied by the TMDB import and played in an embedded YouTube modal.
+The text search filters the already-loaded JSON in public/js/movies.js. Genre buttons are generated from the full genre names returned with TMDB-imported movies, so the page is not limited to the four internal category values. The watchlist is stored in browser localStorage under the savedMovies key. Trailer keys are supplied by the TMDB import and played in an embedded YouTube modal.
 
 ## API Routes
 

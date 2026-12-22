@@ -30,7 +30,7 @@
       </nav>
 
       <div class="header-actions">
-        <a href="movies.html" class="saved-badge-link" aria-label="View saved movies in watchlist">
+        <a href="movies.html?filter=watchlist" class="saved-badge-link" aria-label="View saved movies in watchlist">
           ♥ <span id="saved-count">0</span>
         </a>
         <button type="button" id="theme-toggle" class="theme-toggle" aria-pressed="false">☾ Dark</button>
@@ -86,10 +86,6 @@
           <div class="filter-bar">
             <div class="filter-buttons" id="genre-filters" role="group" aria-label="Filter movies by genre">
               <button type="button" class="filter-btn active" data-category="all">All</button>
-              <button type="button" class="filter-btn" data-category="action">Action</button>
-              <button type="button" class="filter-btn" data-category="drama">Drama</button>
-              <button type="button" class="filter-btn" data-category="sci-fi">Sci-Fi</button>
-              <button type="button" class="filter-btn" data-category="animation">Animation</button>
               <button type="button" class="filter-btn" data-category="watchlist">In Watchlist</button>
             </div>
             <span id="results-summary" class="results-summary">Loading movies...</span>
