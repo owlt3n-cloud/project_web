@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -57,8 +56,6 @@
 
     <section class="section">
       <div class="container">
-
-        <!-- Extra Feature: Countdown Timer -->
         <div class="countdown-banner" id="countdown-timer">
           <div class="countdown-copy">
             <span class="eyebrow">Next Flagship Premiere</span>
@@ -94,18 +91,59 @@
           </p>
         </div>
 
-        <!-- Events loaded from PostgreSQL -->
-        <p id="events-status" role="status">
-          Loading events from the database...
-        </p>
+        <div class="grid-2">
+          <article class="event-card">
+            <img src="images/movie-orbital.jpg" alt="Midnight Sci-Fi Marathon screening preview">
+            <div class="event-card-body">
+              <span class="event-date">Friday · 22:00 · Hall 1 IMAX</span>
+              <h3>Midnight Sci-Fi Marathon</h3>
+              <p>Back-to-back IMAX double feature of Orbital Echoes and Desert Signal with midnight espresso bar.</p>
+              <div>
+                <button type="button" class="btn btn-primary open-modal-btn" data-event-id="0">View Details</button>
+              </div>
+            </div>
+          </article>
 
-        <div class="grid-2" id="events-grid"></div>
+          <article class="event-card">
+            <img src="images/movie-winter.jpg" alt="Director Q and A Winter in Almaty">
+            <div class="event-card-body">
+              <span class="event-date">Saturday · 18:30 · Hall 3</span>
+              <h3>Director Q&amp;A: Winter in Almaty</h3>
+              <p>Special 35mm-inspired presentation followed by a live conversation with director Madina Serikova.</p>
+              <div>
+                <button type="button" class="btn btn-primary open-modal-btn" data-event-id="1">View Details</button>
+              </div>
+            </div>
+          </article>
 
+          <article class="event-card">
+            <img src="images/cinema-rooftop.jpg" alt="Rooftop Classic Cinema Night">
+            <div class="event-card-body">
+              <span class="event-date">Sunday · 20:30 · Sky Terrace</span>
+              <h3>Rooftop Classic Cinema Night</h3>
+              <p>Open-air retrospective under the stars with wireless hi-fi headphones and warm wool blankets.</p>
+              <div>
+                <button type="button" class="btn btn-primary open-modal-btn" data-event-id="2">View Details</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="event-card">
+            <img src="images/movie-sparrow.jpg" alt="Family Animation Morning">
+            <div class="event-card-body">
+              <span class="event-date">Saturday · 11:00 · Hall 4</span>
+              <h3>Family Animation Morning</h3>
+              <p>Gentle lighting and balanced sound levels for younger viewers featuring Clockwork Sparrow.</p>
+              <div>
+                <button type="button" class="btn btn-primary open-modal-btn" data-event-id="3">View Details</button>
+              </div>
+            </div>
+          </article>
+        </div>
       </div>
     </section>
   </main>
 
-  <!-- Extra Feature: Modal Window -->
   <div id="event-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-hidden="true">
     <div class="modal-dialog">
       <button type="button" id="modal-close-btn" class="modal-close" aria-label="Close modal window">×</button>
